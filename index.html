@@ -57,9 +57,12 @@ nav.tabs button[aria-selected="true"] .count { background: rgba(255,255,255,.22)
 .input-field[dir="ltr"] { text-align: left; }
 .words-title { margin: 18px 0 8px; font-size: 15px; font-weight: 500; color: var(--muted); }
 .words { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; }
-.word { border: 1px solid var(--line); border-inline-start: 4px solid var(--accent); border-radius: 10px; padding: 8px 12px; background: var(--paper); display: flex; justify-content: space-between; align-items: center; }
+.word { border: 1px solid var(--line); border-inline-start: 4px solid var(--accent); border-radius: 10px; padding: 8px 12px; background: var(--paper); display: flex; justify-content: space-between; align-items: center; transition: opacity 0.3s; }
+.word.mastered { opacity: 0.6; border-inline-start-color: var(--good); background: var(--good-soft); }
 .word .en { direction: ltr; text-align: left; font-weight: 600; font-size: 17px; line-height: 1.4; }
 .word .ar { color: var(--muted); font-size: 16px; line-height: 1.4; }
+.streak-badge { font-size: 12px; background: var(--accent-soft); color: var(--accent); padding: 2px 6px; border-radius: 6px; margin-top: 4px; display: inline-block; }
+.word.mastered .streak-badge { background: var(--good); color: #fff; }
 .quiz h2 { margin: 0 0 4px; font-size: 20px; }
 .quiz .meta { display: flex; justify-content: space-between; color: var(--muted); font-size: 14px; margin-bottom: 14px; }
 .bar { height: 6px; background: var(--accent-soft); border-radius: 99px; overflow: hidden; margin-bottom: 18px; }
@@ -130,7 +133,7 @@ nav.tabs button[aria-selected="true"] .count { background: rgba(255,255,255,.22)
       </div>
 
       <div class="sec-title row" style="margin: 20px 0 10px; justify-content: space-between;">
-        <h2 style="margin:0; font-size:19px;">الكلمات المضافة</h2>
+        <h2 style="margin:0; font-size:19px;">الكلمات المضافة (أبجدياً)</h2>
         <div>
           <button class="btn small" id="exportBtn">تصدير</button>
           <button class="btn small" id="importBtn">استيراد</button>
@@ -164,6 +167,8 @@ nav.tabs button[aria-selected="true"] .count { background: rgba(255,255,255,.22)
   const norm = (s) => String(s).trim().toLowerCase();
   const normAr = (s) => String(s).trim().toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[\u064B-\u065F]/g, '');
 
+  const MASTER_LIMIT = 30; // عدد المرات المطلوبة للإتقان
+
   /* ---------- TTS ---------- */
   const canSpeak = "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined";
   let enVoice = null;
@@ -188,8 +193,8 @@ nav.tabs button[aria-selected="true"] .count { background: rgba(255,255,255,.22)
   }
 
   /* ---------- Storage ---------- */
-  const WKEY = "tarjuman:words:v1", SKEY = "tarjuman:stats:v3";
-  let memW = [], memS = {};
+  const WKEY = "tarjuman:words:v2";
+  let memW = [];
   function read(key, fallback, mem) {
     try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch (e) { return mem; }
   }
@@ -197,7 +202,6 @@ nav.tabs button[aria-selected="true"] .count { background: rgba(255,255,255,.22)
     try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) { setMem(val); }
   }
   
-  // استرجاع الكلمات (إذا كان المستخدم قد استخدم النسخة القديمة، سنحاول استخراج الكلمات من السجل القديم)
   let words = read(WKEY, null, memW);
   if (!words) {
     words = [];
@@ -206,17 +210,16 @@ nav.tabs button[aria-selected="true"] .count { background: rgba(255,255,255,.22)
       for (const entry of oldHist) {
         if (entry.words) entry.words.forEach(w => { if(w.en && w.ar) words.push({en: w.en, ar: w.ar, s: 0}); });
       }
-      // إزالة المكرر
       const map = new Map();
       words.forEach(w => map.set(norm(w.en), w));
       words = Array.from(map.values());
     } catch(e) {}
     write(WKEY, words, (v) => (memW = v));
   }
+  // تأكد من أن جميع الكلمات لديها خاصية s (للسلسلة)
+  words.forEach(w => { if (typeof w.s === 'undefined') w.s = 0; });
 
-  let stats = read(SKEY, {}, memS);
   const saveWords = () => write(WKEY, words, (v) => (memW = v));
-  const saveStats = () => write(SKEY, stats, (v) => (memS = v));
 
   /* ---------- Theme & Tabs ---------- */
   $("themeBtn").addEventListener("click", () => {
@@ -263,18 +266,30 @@ nav.tabs button[aria-selected="true"] .count { background: rgba(255,255,255,.22)
       list.replaceChildren(h("div", { class: "card empty" }, h("b", null, "البنك فاضي"), "أضف كلماتك الأولى لتبدأ الاختبار!"));
       return;
     }
+
+    // الترتيب الأبجدي حسب الكلمة الإنجليزية
+    const sortedWords = words.slice().sort((a, b) => a.en.localeCompare(b.en));
+
     list.replaceChildren(
-      h("div", { class: "words" }, words.map((w, i) => 
-        h("div", { class: "word" },
+      h("div", { class: "words" }, sortedWords.map((w) => {
+        const isMastered = w.s >= MASTER_LIMIT;
+        return h("div", { class: "word" + (isMastered ? " mastered" : "") },
           h("div", null,
             h("div", { class: "en-row" }, h("div", { class: "en", dir: "ltr" }, w.en), speakBtn(w.en)),
-            h("div", { class: "ar" }, w.ar)
+            h("div", { class: "ar" }, w.ar),
+            isMastered ? h("div", { class: "streak-badge" }, "✓ متقنة") : 
+              h("div", { class: "streak-badge" }, (w.s || 0) + " / " + MASTER_LIMIT)
           ),
-          h("button", { class: "spk del", type: "button", title: "حذف", onclick: () => {
-            if(confirm("حذف هذه الكلمة؟")) { words.splice(i, 1); saveWords(); renderBank(); }
-          }}, "✕")
-        )
-      ))
+          h("div", { style: "display:flex; flex-direction:column; gap:6px;" },
+            isMastered ? h("button", { class: "spk", type: "button", title: "إعادة للأسئلة", onclick: () => {
+              w.s = 0; saveWords(); renderBank(); startRound();
+            }}, "↺") : null,
+            h("button", { class: "spk del", type: "button", title: "حذف", onclick: () => {
+              if(confirm("حذف هذه الكلمة؟")) { words = words.filter(x => x !== w); saveWords(); renderBank(); startRound(); }
+            }}, "✕")
+          )
+        );
+      }))
     );
   }
 
@@ -298,9 +313,8 @@ nav.tabs button[aria-selected="true"] .count { background: rgba(255,255,255,.22)
     try {
       const d = JSON.parse(await f.text());
       if (Array.isArray(d.words)) {
-        // دمج الكلمات الجديدة مع القديمة بدون تكرار
         const map = new Map(words.map(w => [norm(w.en), w]));
-        d.words.forEach(w => { if(w.en && w.ar) map.set(norm(w.en), w); });
+        d.words.forEach(w => { if(w.en && w.ar) { w.s = w.s || 0; map.set(norm(w.en), w); } });
         words = Array.from(map.values());
         saveWords(); updateCount(); renderBank(); startRound();
         alert("تم استيراد الكلمات بنجاح!");
@@ -313,7 +327,6 @@ nav.tabs button[aria-selected="true"] .count { background: rgba(255,255,255,.22)
   const TRUE_ = "صح", FALSE_ = "غلط";
 
   function buildQ(w, all) {
-    // تحديد أنواع الأسئلة المتاحة بناءً على عدد الكلمات
     let types = [];
     if (all.length >= 4) {
       types = ["mc_ar", "mc_en", "tf", "scramble"];
@@ -337,7 +350,7 @@ nav.tabs button[aria-selected="true"] .count { background: rgba(255,255,255,.22)
     }
     else if (type === "tf") {
       const others = all.filter(o => norm(o.ar) !== norm(w.ar));
-      const other = others.length ? others[0].ar : null;
+      const other = others.length ? others[Math.floor(Math.random() * others.length)].ar : null;
       const truth = !other || Math.random() < 0.5;
       q.shownAr = truth ? w.ar : other;
       q.answer = truth ? TRUE_ : FALSE_;
@@ -359,10 +372,16 @@ nav.tabs button[aria-selected="true"] .count { background: rgba(255,255,255,.22)
   }
 
   function startRound() {
-    if (!words.length) { quiz = null; renderQuiz(); return; }
+    // استبعاد الكلمات المتقنة (30 إجابة صحيحة)
+    const activeWords = words.filter(w => (w.s || 0) < MASTER_LIMIT);
     
-    // اختيار 10 كلمات عشوائية (أو أقل إذا كان البنك صغيراً)
-    const pool = shuffle(words).slice(0, 10);
+    if (!activeWords.length) { 
+      quiz = null; 
+      renderQuiz(); 
+      return; 
+    }
+    
+    const pool = shuffle(activeWords).slice(0, 10);
     const qs = pool.map(w => buildQ(w, words));
     
     quiz = { qs, i: 0, score: 0, missed: [], answered: false, picked: null, flipped: false, typed: "", lastOk: false, scrambleBuilt: "" };
@@ -370,7 +389,16 @@ nav.tabs button[aria-selected="true"] .count { background: rgba(255,255,255,.22)
   }
 
   function record(word, ok) {
-    quiz.lastMastered = false; // يمكنك تفعيل الإتقان لاحقاً إذا أردت
+    const w = words.find(x => norm(x.en) === norm(word.en));
+    if (w) {
+      if (ok) {
+        w.s = (w.s || 0) + 1;
+      } else {
+        w.s = 0; // تصفير السلسلة عند الخطأ
+      }
+      saveWords();
+    }
+    
     if (!ok) quiz.missed.push(word); else quiz.score++;
   }
 
@@ -435,7 +463,7 @@ nav.tabs button[aria-selected="true"] .count { background: rgba(255,255,255,.22)
       case "scramble": {
         card.append(label("رتب الحروف لتكوين الكلمة الإنجليزية"), h("div", { class: "q-word rtl" }, w.ar));
         
-        const answerArea = h("div", { class: "scr-answer", dir: "ltr" }, quiz.scrambleBuilt || " "); // مساحة للإجابة
+        const answerArea = h("div", { class: "scr-answer", dir: "ltr" }, quiz.scrambleBuilt || " ");
         card.append(answerArea);
         
         const lettersBox = h("div", { class: "scramble-letters", dir: "ltr" });
@@ -449,7 +477,6 @@ nav.tabs button[aria-selected="true"] .count { background: rgba(255,255,255,.22)
             btn.disabled = true;
             answerArea.textContent = quiz.scrambleBuilt;
             
-            // التحقق التلقائي إذا اكتمل طول الكلمة
             if (quiz.scrambleBuilt.length === q.answer.length) {
               finish(norm(quiz.scrambleBuilt) === norm(q.answer));
             }
@@ -481,10 +508,21 @@ nav.tabs button[aria-selected="true"] .count { background: rgba(255,255,255,.22)
 
   function renderQuiz() {
     const box = $("quizBox");
+    const activeWords = words.filter(w => (w.s || 0) < MASTER_LIMIT);
+
     if (!quiz || !quiz.qs.length) {
-      box.replaceChildren(h("div", { class: "card empty" },
-        h("b", null, words.length > 0 ? "لا توجد كلمات كافية" : "بنك الكلمات فاضي"),
-        words.length > 0 ? "أضف كلمات أكثر من تبويب (بنك الكلمات) لتبدأ الاختبار." : "اذهب لتبويب (بنك الكلمات) وأضف كلماتك الأولى."));
+      let title = "بنك الكلمات فاضي";
+      let sub = "اذهب لتبويب (بنك الكلمات) وأضف كلماتك الأولى.";
+      
+      if (words.length > 0 && activeWords.length === 0) {
+        title = "ما بقى كلمات للأسئلة 🎉";
+        sub = "لقد أتقنت جميع الكلمات (30 إجابة صحيحة متتالية). يمكنك إضافة كلمات جديدة أو إعادة تصفير الإتقان من بنك الكلمات.";
+      } else if (words.length > 0 && activeWords.length > 0) {
+        title = "لا توجد كلمات كافية";
+        sub = "أضف كلمات أكثر من تبويب (بنك الكلمات) لتبدأ الاختبار.";
+      }
+      
+      box.replaceChildren(h("div", { class: "card empty" }, h("b", null, title), sub));
       return;
     }
     if (quiz.i >= quiz.qs.length) { renderDone(box); return; }
@@ -506,7 +544,18 @@ nav.tabs button[aria-selected="true"] .count { background: rgba(255,255,255,.22)
 
       card.append(h("div", { class: "feedback " + (ok ? "good" : "bad") }, ok ? "صح! 👏" : wrongMsg));
       card.append(h("div", { class: "recap" }, h("span", { class: "en", dir: "ltr" }, w.en), "=", h("span", null, w.ar), speakBtn(w.en)));
-      card.append(h("div", { class: "row", style: "justify-content:center" }, h("button", { class: "btn primary", onclick: nextQ }, quiz.i + 1 >= quiz.qs.length ? "شوف النتيجة" : "السؤال التالي")));
+      
+      // عرض سلسلة الإتقان
+      const updatedWord = words.find(x => norm(x.en) === norm(w.en));
+      if (updatedWord && ok) {
+        if (updatedWord.s >= MASTER_LIMIT) {
+          card.append(h("p", { class: "hint center", style: "color:var(--good); font-weight:bold; margin-top:8px;" }, "🎉 مبروك! أتقنت هذه الكلمة ولن تُسأل عنها مجدداً."));
+        } else {
+          card.append(h("p", { class: "hint center", style: "margin-top:8px;" }, "سلسلة الإجابة الصحيحة: " + updatedWord.s + " / " + MASTER_LIMIT));
+        }
+      }
+
+      card.append(h("div", { class: "row", style: "justify-content:center", marginTop: "10px" }, h("button", { class: "btn primary", onclick: nextQ }, quiz.i + 1 >= quiz.qs.length ? "شوف النتيجة" : "السؤال التالي")));
     }
     box.replaceChildren(card);
     if (q.type === "listen" && !quiz.answered && !q.spoken) { q.spoken = true; speak(w.en, false); }

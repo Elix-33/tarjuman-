@@ -3,17 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ترجمان — بنك الكلمات والاختبارات</title>
+<title>ترجمان — قارئ وبطاقات</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#0E7C86">
 <link rel="manifest" href="manifest.json">
+<!-- استدعاء خط Lora الجميل للقراءة -->
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+
 <style>
 :root {
   box-sizing: border-box; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px);
   --paper: #EAF1F2; --surface: #FFFFFF; --ink: #0E2A33; --muted: #5A6F77; --line: #CFDCDF;
   --accent: #0E7C86; --accent-ink: #FFFFFF; --accent-soft: #D7ECEE; --good: #1B8A4B; --good-soft: #D8F0E2;
   --bad: #C2383B; --bad-soft: #F8DEDF; --font: "Readex Pro", system-ui, "Segoe UI", Tahoma, "Noto Sans Arabic", sans-serif;
+  
+  /* ألوان خاصة بالكتاب */
+  --book-bg-light: #FAF7F2; /* لون ورق الكتاب */
+  --book-text-light: #2C2C2C;
+  --book-bg-dark: #1A1D1F;
+  --book-text-dark: #D1D5DB;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -37,10 +46,10 @@ header.top { display: flex; align-items: center; justify-content: space-between;
 .brand { font-weight: 700; font-size: 30px; margin: 0; line-height: 1.2; }
 .brand small { display: block; font-weight: 300; font-size: 14px; color: var(--muted); margin-top: 2px; }
 .theme-btn { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; width: 42px; height: 42px; display: grid; place-items: center; }
-nav.tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 5px; margin-bottom: 18px; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 6px); z-index: 5; }
-nav.tabs button { border: 0; background: transparent; border-radius: 10px; padding: 10px 8px; font-weight: 500; color: var(--muted); }
+nav.tabs { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 6px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 5px; margin-bottom: 18px; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 6px); z-index: 5; }
+nav.tabs button { border: 0; background: transparent; border-radius: 10px; padding: 10px 4px; font-weight: 500; color: var(--muted); font-size: 14px; }
 nav.tabs button[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); }
-.count { display: inline-block; min-width: 1.6em; padding: 0 6px; margin-inline-start: 6px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 13px; }
+.count { display: inline-block; min-width: 1.6em; padding: 0 6px; margin-inline-start: 6px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 12px; }
 nav.tabs button[aria-selected="true"] .count { background: rgba(255,255,255,.22); color: var(--accent-ink); }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
 .card + .card { margin-top: 14px; }
@@ -57,10 +66,11 @@ nav.tabs button[aria-selected="true"] .count { background: rgba(255,255,255,.22)
 .input-field[dir="ltr"] { text-align: left; }
 .words-title { margin: 18px 0 8px; font-size: 15px; font-weight: 500; color: var(--muted); }
 .words { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; }
-.word { border: 1px solid var(--line); border-inline-start: 4px solid var(--accent); border-radius: 10px; padding: 8px 12px; background: var(--paper); display: flex; justify-content: space-between; align-items: center; transition: opacity 0.3s; }
+.word { border: 1px solid var(--line); border-inline-start: 4px solid var(--accent); border-radius: 10px; padding: 8px 12px; background: var(--paper); display: flex; justify-content: space-between; align-items: flex-start; transition: opacity 0.3s; }
 .word.mastered { opacity: 0.6; border-inline-start-color: var(--good); background: var(--good-soft); }
 .word .en { direction: ltr; text-align: left; font-weight: 600; font-size: 17px; line-height: 1.4; }
 .word .ar { color: var(--muted); font-size: 16px; line-height: 1.4; }
+.word .def { color: var(--accent); font-size: 13px; font-style: italic; margin-top: 4px; direction: ltr; text-align: left; }
 .streak-badge { font-size: 12px; background: var(--accent-soft); color: var(--accent); padding: 2px 6px; border-radius: 6px; margin-top: 4px; display: inline-block; }
 .word.mastered .streak-badge { background: var(--good); color: #fff; }
 .quiz h2 { margin: 0 0 4px; font-size: 20px; }
@@ -102,38 +112,134 @@ nav.tabs button[aria-selected="true"] .count { background: rgba(255,255,255,.22)
 .scr-btn { width: 45px; height: 45px; font-size: 22px; font-weight: 700; border-radius: 8px; border: 2px solid var(--accent); background: var(--surface); display: flex; align-items: center; justify-content: center; text-transform: uppercase; }
 .scr-btn:disabled { opacity: 0.3; border-color: var(--line); }
 .scr-answer { font-size: 26px; font-weight: 700; letter-spacing: 2px; text-align: center; min-height: 40px; border-bottom: 2px dashed var(--accent); margin-bottom: 15px; padding-bottom: 5px; direction: ltr;}
-@media (prefers-reduced-motion: reduce) { .bar > i { transition: none; } }
+.flash-card { background: var(--surface); border: 2px solid var(--accent); border-radius: 20px; padding: 40px 20px; text-align: center; cursor: pointer; min-height: 250px; display: flex; flex-direction: column; justify-content: center; align-items: center; box-shadow: 0 4px 12px rgba(0,0,0,0.05); transition: transform 0.2s; }
+.flash-card:active { transform: scale(0.98); }
+.flash-word { font-size: 42px; font-weight: 700; direction: ltr; color: var(--ink); font-family: 'Lora', Georgia, serif; }
+.flash-hint { color: var(--muted); font-size: 16px; margin-top: 20px; }
+.flash-back { margin-top: 20px; padding-top: 20px; border-top: 1px dashed var(--line); width: 100%; }
+.flash-ar { font-size: 32px; font-weight: 600; color: var(--good); }
+.flash-def { font-size: 18px; color: var(--muted); direction: ltr; margin-top: 10px; font-style: italic; }
+.flash-controls { display: flex; justify-content: space-between; align-items: center; margin-top: 20px; }
+
+/* =========================================
+   تصميم الكتاب (Book Reader Styles)
+   ========================================= */
+.pdf-reader-wrapper {
+  background-color: var(--paper);
+  padding: 10px 0;
+  border-radius: 12px;
+}
+
+.pdf-text-area { 
+  direction: ltr; 
+  text-align: justify; 
+  font-family: 'Lora', 'Georgia', serif; /* خط يشبه الكتب */
+  font-size: 19px; 
+  line-height: 1.9; 
+  color: var(--book-text-light);
+  background-color: var(--book-bg-light);
+  padding: 40px 30px; 
+  border-radius: 8px; 
+  margin-top: 15px; 
+  max-height: 65vh; 
+  overflow-y: auto; 
+  box-shadow: inset 0 0 30px rgba(0,0,0,0.03), 0 10px 30px rgba(0,0,0,0.05);
+  border: 1px solid rgba(0,0,0,0.05);
+}
+
+:root[data-theme="dark"] .pdf-text-area,
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pdf-text-area {
+  color: var(--book-text-dark);
+  background-color: var(--book-bg-dark);
+  box-shadow: inset 0 0 30px rgba(0,0,0,0.2), 0 10px 30px rgba(0,0,0,0.2);
+  border: 1px solid rgba(255,255,255,0.05);
+}}
+
+.pdf-text-area p {
+  margin-bottom: 1.5em;
+  text-indent: 1.5em; /* إزاحة السطر الأول مثل الكتب */
+}
+
+.pdf-word { 
+  cursor: pointer; 
+  display: inline-block; 
+  padding: 0 2px; 
+  border-radius: 3px; 
+  transition: all 0.2s; 
+}
+.pdf-word:hover { background: var(--accent-soft); }
+
+/* تلوين الكلمات في البنك */
+.pdf-word.in-bank { 
+  color: #1B8A4B; /* أخضر داكن يناسب ورق الكتاب */
+  font-weight: 600;
+  border-bottom: 2px dotted #1B8A4B;
+}
+
+/* تلوين الكلمات المتقنة */
+.pdf-word.mastered-word { 
+  color: #0E7C86; /* لون أزرق مميز */
+  font-weight: 700;
+  border-bottom: 2px solid #0E7C86;
+}
+
+/* شريط الترجمة السفلي */
+.bottom-sheet { position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface); border-top-left-radius: 20px; border-top-right-radius: 20px; box-shadow: 0 -4px 20px rgba(0,0,0,0.15); padding: 20px; transform: translateY(100%); transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); z-index: 100; display: flex; flex-direction: column; gap: 12px; border-top: 3px solid var(--accent); }
+.bottom-sheet.show { transform: translateY(0); }
+.bs-header { display: flex; justify-content: space-between; align-items: center; font-size: 22px; font-weight: 700; direction: ltr; font-family: 'Lora', serif; }
+.bs-close { background: none; border: none; font-size: 20px; color: var(--muted); cursor: pointer; padding: 5px; }
+.bs-body { font-size: 24px; font-weight: 600; color: var(--good); text-align: center; }
+.bs-actions { display: flex; justify-content: center; gap: 10px; margin-top: 10px; }
 </style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 </head>
 <body>
 <div class="wrap">
   <header class="top">
-    <h1 class="brand">ترجمان<small>بنك الكلمات والاختبارات</small></h1>
+    <h1 class="brand">ترجمان<small>قارئ، مترجم، وبنك كلمات</small></h1>
     <button class="theme-btn" id="themeBtn" aria-label="تغيير الوضع الليلي">◐</button>
   </header>
 
   <nav class="tabs" role="tablist">
     <button role="tab" id="tabQuiz" aria-selected="true" aria-controls="viewQuiz">الاختبار</button>
-    <button role="tab" id="tabBank" aria-selected="false" aria-controls="viewBank">بنك الكلمات<span class="count" id="wordCount">0</span></button>
+    <button role="tab" id="tabFlash" aria-selected="false" aria-controls="viewFlash">البطاقات</button>
+    <button role="tab" id="tabPdf" aria-selected="false" aria-controls="viewPdf">القصص</button>
+    <button role="tab" id="tabBank" aria-selected="false" aria-controls="viewBank">البنك<span class="count" id="wordCount">0</span></button>
   </nav>
 
   <main>
-    <!-- قسم الاختبار -->
     <section id="viewQuiz" role="tabpanel" aria-labelledby="tabQuiz">
       <div id="quizBox"></div>
     </section>
 
-    <!-- قسم بنك الكلمات -->
+    <section id="viewFlash" role="tabpanel" aria-labelledby="tabFlash" class="hidden-view">
+      <div id="flashContainer"></div>
+    </section>
+
+    <section id="viewPdf" role="tabpanel" aria-labelledby="tabPdf" class="hidden-view">
+      <div class="card">
+        <h2 style="margin:0 0 12px;font-size:18px">قارئ القصص التفاعلي</h2>
+        <p class="hint" style="margin-bottom:12px;">ارفع ملف PDF، واضغط على أي كلمة لترجمتها. الكلمات الموجودة في بنكك ستظهر بلون مميز.</p>
+        <input type="file" id="pdfFile" accept="application/pdf" style="display:none">
+        <button class="btn primary" id="uploadPdfBtn" style="width:100%;">اختر ملف PDF من جهازك</button>
+        <div id="pdfProgress" class="hint center" style="margin-top:10px;"></div>
+      </div>
+      
+      <!-- حاوية الكتاب -->
+      <div class="pdf-reader-wrapper hidden-view" id="pdfReaderWrapper">
+        <div id="pdfTextArea" class="pdf-text-area"></div>
+      </div>
+    </section>
+
     <section id="viewBank" role="tabpanel" aria-labelledby="tabBank" class="hidden-view">
       <div class="card">
-        <h2 style="margin:0 0 12px;font-size:18px">إضافة كلمة جديدة</h2>
+        <h2 style="margin:0 0 12px;font-size:18px">إضافة كلمة جديدة (تلقائياً)</h2>
         <input type="text" id="newEn" class="input-field" dir="ltr" placeholder="English Word (e.g. Apple)" autocomplete="off">
-        <input type="text" id="newAr" class="input-field" dir="rtl" placeholder="المعنى بالعربي (e.g. تفاحة)" autocomplete="off">
-        <button class="btn primary" id="addBtn" style="width:100%; margin-top:8px;">إضافة الكلمة للبنك</button>
+        <button class="btn primary" id="addBtn" style="width:100%; margin-top:8px;">ترجمة وإضافة</button>
       </div>
 
       <div class="sec-title row" style="margin: 20px 0 10px; justify-content: space-between;">
-        <h2 style="margin:0; font-size:19px;">الكلمات المضافة (أبجدياً)</h2>
+        <h2 style="margin:0; font-size:19px;">الكلمات (أبجدياً)</h2>
         <div>
           <button class="btn small" id="exportBtn">تصدير</button>
           <button class="btn small" id="importBtn">استيراد</button>
@@ -147,7 +253,22 @@ nav.tabs button[aria-selected="true"] .count { background: rgba(255,255,255,.22)
   </main>
 </div>
 
+<!-- الشريط السفلي للترجمة -->
+<div id="bottomSheet" class="bottom-sheet">
+  <div class="bs-header">
+    <span id="bsWord">Word</span>
+    <button class="bs-close" onclick="closeBottomSheet()">✕</button>
+  </div>
+  <div class="bs-body" id="bsTranslation">...</div>
+  <div class="bs-actions">
+    <button class="btn primary" id="bsAddBtn">إضافة للبنك</button>
+    <button class="btn" onclick="speak(document.getElementById('bsWord').textContent)">🔊 استماع</button>
+  </div>
+</div>
+
 <script>
+pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
 (function () {
   "use strict";
 
@@ -167,33 +288,33 @@ nav.tabs button[aria-selected="true"] .count { background: rgba(255,255,255,.22)
   const norm = (s) => String(s).trim().toLowerCase();
   const normAr = (s) => String(s).trim().toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[\u064B-\u065F]/g, '');
 
-  const MASTER_LIMIT = 30; // عدد المرات المطلوبة للإتقان
-
-  /* ---------- TTS ---------- */
-  const canSpeak = "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined";
+  const MASTER_LIMIT = 30;
   let enVoice = null;
+
+  const canSpeak = "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined";
   function pickVoice() {
     if (!canSpeak) return;
     const vs = speechSynthesis.getVoices();
     enVoice = vs.find((v) => /^en[-_]US/i.test(v.lang)) || vs.find((v) => /^en/i.test(v.lang)) || null;
   }
   if (canSpeak) { pickVoice(); if (speechSynthesis.addEventListener) speechSynthesis.addEventListener("voiceschanged", pickVoice); }
-  function speak(t, slow) {
+  
+  window.speak = function(t, slow) {
     if (!canSpeak || !t) return;
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(t);
     u.lang = "en-US"; if (enVoice) u.voice = enVoice;
     u.rate = slow ? 0.55 : 0.9;
     speechSynthesis.speak(u);
-  }
+  };
+
   function speakBtn(t, label, slow) {
     if (!canSpeak) return null;
-    return h("button", { class: "spk" + (label ? " lbl" : ""), type: "button", title: "استمع", "aria-label": "استمع لـ: " + t, onclick: (ev) => { ev.stopPropagation(); speak(t, slow); } },
+    return h("button", { class: "spk" + (label ? " lbl" : ""), type: "button", title: "استمع", "aria-label": "استمع لـ: " + t, onclick: (ev) => { ev.stopPropagation(); window.speak(t, slow); } },
       slow ? "🐢" : "🔊", label ? h("span", null, label) : null);
   }
 
-  /* ---------- Storage ---------- */
-  const WKEY = "tarjuman:words:v2";
+  const WKEY = "tarjuman:words:v4";
   let memW = [];
   function read(key, fallback, mem) {
     try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch (e) { return mem; }
@@ -206,59 +327,267 @@ nav.tabs button[aria-selected="true"] .count { background: rgba(255,255,255,.22)
   if (!words) {
     words = [];
     try {
-      const oldHist = JSON.parse(localStorage.getItem("tarjuman:history:v2") || "[]");
-      for (const entry of oldHist) {
-        if (entry.words) entry.words.forEach(w => { if(w.en && w.ar) words.push({en: w.en, ar: w.ar, s: 0}); });
-      }
-      const map = new Map();
-      words.forEach(w => map.set(norm(w.en), w));
-      words = Array.from(map.values());
+      const oldWords = JSON.parse(localStorage.getItem("tarjuman:words:v3") || "[]");
+      if (oldWords.length) words = oldWords;
     } catch(e) {}
     write(WKEY, words, (v) => (memW = v));
   }
-  // تأكد من أن جميع الكلمات لديها خاصية s (للسلسلة)
-  words.forEach(w => { if (typeof w.s === 'undefined') w.s = 0; });
-
+  words.forEach(w => { if (typeof w.s === 'undefined') w.s = 0; if (typeof w.def === 'undefined') w.def = ""; });
   const saveWords = () => write(WKEY, words, (v) => (memW = v));
 
-  /* ---------- Theme & Tabs ---------- */
   $("themeBtn").addEventListener("click", () => {
     const root = document.documentElement;
     const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
     root.dataset.theme = dark ? "light" : "dark";
   });
+  
   function showTab(name) {
-    const isQuiz = name === "quiz";
-    $("tabQuiz").setAttribute("aria-selected", isQuiz); $("tabBank").setAttribute("aria-selected", !isQuiz);
-    $("viewQuiz").classList.toggle("hidden-view", !isQuiz); $("viewBank").classList.toggle("hidden-view", isQuiz);
-    if (!isQuiz) { renderBank(); }
-    else { startRound(); }
+    $("tabQuiz").setAttribute("aria-selected", name === "quiz");
+    $("tabFlash").setAttribute("aria-selected", name === "flash");
+    $("tabPdf").setAttribute("aria-selected", name === "pdf");
+    $("tabBank").setAttribute("aria-selected", name === "bank");
+    
+    $("viewQuiz").classList.toggle("hidden-view", name !== "quiz"); 
+    $("viewFlash").classList.toggle("hidden-view", name !== "flash"); 
+    $("viewPdf").classList.toggle("hidden-view", name !== "pdf");
+    $("viewBank").classList.toggle("hidden-view", name !== "bank");
+    
+    if (name === "bank") renderBank();
+    else if (name === "quiz") startRound();
+    else if (name === "flash") renderFlashcards();
+    
     window.scrollTo({ top: 0 });
   }
   $("tabQuiz").addEventListener("click", () => showTab("quiz"));
+  $("tabFlash").addEventListener("click", () => showTab("flash"));
+  $("tabPdf").addEventListener("click", () => showTab("pdf"));
   $("tabBank").addEventListener("click", () => showTab("bank"));
   function updateCount() { $("wordCount").textContent = words.length; }
 
-  /* ---------- Add Word Logic ---------- */
-  $("addBtn").addEventListener("click", () => {
-    const en = $("newEn").value.trim();
-    const ar = $("newAr").value.trim();
-    if (!en || !ar) { alert("الرجاء كتابة الكلمة بالإنجليزية والمعنى بالعربي."); return; }
+  /* =========================================================
+     PDF READER LOGIC
+     ========================================================= */
+  let currentPdfWord = "";
+
+  $("uploadPdfBtn").addEventListener("click", () => $("pdfFile").click());
+
+  $("pdfFile").addEventListener("change", async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
     
-    if (words.some(w => norm(w.en) === norm(en))) {
-      alert("هذه الكلمة موجودة مسبقاً في البنك!");
+    e.target.value = "";
+    const progress = $("pdfProgress");
+    const wrapper = $("pdfReaderWrapper");
+    const textArea = $("pdfTextArea");
+    
+    progress.textContent = "جاري قراءة الملف...";
+    wrapper.classList.add("hidden-view");
+    textArea.innerHTML = "";
+
+    try {
+      const arrayBuffer = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument(arrayBuffer).promise;
+      
+      progress.textContent = `جاري استخراج النص (${pdf.numPages} صفحة)...`;
+      
+      let fullText = "";
+      for (let i = 1; i <= pdf.numPages; i++) {
+        const page = await pdf.getPage(i);
+        const textContent = await page.getTextContent();
+        
+        // تجميع النص بطريقة أفضل
+        let lastY = null;
+        let pageStr = "";
+        textContent.items.forEach(item => {
+          if (lastY !== null && Math.abs(item.transform[5] - lastY) > 5) {
+             pageStr += "\n\n"; // فقرة جديدة إذا تغير الارتفاع بشكل كبير
+          } else if (lastY !== null && Math.abs(item.transform[5] - lastY) > 1) {
+             pageStr += " "; 
+          }
+          pageStr += item.str;
+          lastY = item.transform[5];
+        });
+        
+        fullText += pageStr + "\n\n";
+        progress.textContent = `جاري استخراج النص... صفحة ${i} من ${pdf.numPages}`;
+      }
+      
+      progress.textContent = "جاري تنسيق الكتاب...";
+      renderPdfText(fullText);
+      wrapper.classList.remove("hidden-view");
+      progress.textContent = `تم تحميل ${pdf.numPages} صفحة بنجاح!`;
+      
+    } catch (err) {
+      console.error(err);
+      progress.textContent = "حدث خطأ أثناء قراءة الملف. تأكد من أنه ملف PDF صالح.";
+    }
+  });
+
+  function renderPdfText(text) {
+    const textArea = $("pdfTextArea");
+    textArea.innerHTML = "";
+    
+    // تقسيم النص إلى فقرات بناءً على الأسطر الجديدة
+    const paragraphs = text.split(/\n\s*\n/);
+    const fragment = document.createDocumentFragment();
+    
+    paragraphs.forEach(para => {
+      if (!para.trim()) return;
+      const pElement = document.createElement("p");
+      
+      // تقسيم الفقرة إلى كلمات
+      const tokens = para.match(/([a-zA-Z]+(?:'[a-zA-Z]+)?)|[^a-zA-Z]+/g) || [];
+      
+      tokens.forEach(token => {
+        if (/^[a-zA-Z]/.test(token)) {
+          const cleanWord = token.toLowerCase();
+          const span = document.createElement("span");
+          span.className = "pdf-word";
+          span.textContent = token;
+          
+          const bankWord = words.find(w => norm(w.en) === cleanWord);
+          if (bankWord) {
+            span.classList.add("in-bank");
+            if (bankWord.s >= MASTER_LIMIT) {
+              span.classList.add("mastered-word");
+            }
+          }
+          
+          span.addEventListener("click", () => handlePdfWordClick(token, span));
+          pElement.appendChild(span);
+        } else {
+          pElement.appendChild(document.createTextNode(token));
+        }
+      });
+      fragment.appendChild(pElement);
+    });
+    
+    textArea.appendChild(fragment);
+  }
+
+  async function handlePdfWordClick(word, spanElement) {
+    const bankWord = words.find(w => norm(w.en) === norm(word));
+    
+    $("bsWord").textContent = word;
+    $("bsTranslation").textContent = "جاري البحث...";
+    $("bsAddBtn").style.display = "none";
+    $("bottomSheet").classList.add("show");
+    
+    if (bankWord) {
+      $("bsTranslation").textContent = bankWord.ar;
+      $("bsAddBtn").style.display = "none";
       return;
     }
+    
+    try {
+      const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(word)}&langpair=en|ar`);
+      const data = await res.json();
+      const translated = data?.responseData?.translatedText || "لم يتم العثور على ترجمة";
+      
+      $("bsTranslation").textContent = translated;
+      
+      const btn = $("bsAddBtn");
+      btn.style.display = "block";
+      btn.onclick = () => addWordFromPdf(word, translated, spanElement);
+      
+    } catch (e) {
+      $("bsTranslation").textContent = "خطأ في الاتصال بالإنترنت.";
+    }
+  }
 
-    words.push({ en: en, ar: ar, s: 0 });
+  window.closeBottomSheet = function() {
+    $("bottomSheet").classList.remove("show");
+  };
+
+  async function addWordFromPdf(en, ar, spanElement) {
+    if (words.some(w => norm(w.en) === norm(en))) return;
+    
+    $("bsAddBtn").textContent = "جاري الإضافة...";
+    $("bsAddBtn").disabled = true;
+    
+    let def = "";
+    try {
+      const res = await fetch(`https://en.wiktionary.org/api/rest_v1/page/definition/${encodeURIComponent(en)}`);
+      const data = await res.json();
+      if (data && data.en && data.en[0] && data.en[0].definitions[0]) {
+         const temp = document.createElement("div");
+         temp.innerHTML = data.en[0].definitions[0].definition;
+         def = temp.textContent || temp.innerText;
+      }
+    } catch (e) {}
+
+    words.push({ en: en, ar: ar, def: def, s: 0 });
     saveWords();
     updateCount();
-    $("newEn").value = ""; $("newAr").value = "";
+    
+    if (spanElement) {
+      spanElement.classList.add("in-bank");
+      // إزالة كلاس المتقنة إذا كانت موجودة (لأنها كلمة جديدة)
+      spanElement.classList.remove("mastered-word");
+    }
+    
+    $("bsAddBtn").textContent = "تمت الإضافة! ✓";
+    setTimeout(() => {
+      closeBottomSheet();
+      $("bsAddBtn").textContent = "إضافة للبنك";
+      $("bsAddBtn").disabled = false;
+    }, 1000);
+  }
+
+  /* =========================================================
+     BANK & ADD WORD LOGIC
+     ========================================================= */
+  async function fetchTranslation(word) {
+    try {
+      const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(word)}&langpair=en|ar`);
+      if (!res.ok) throw new Error("Translation failed");
+      const data = await res.json();
+      if (data && data.responseData && data.responseData.translatedText) return data.responseData.translatedText;
+    } catch (e) {}
+    return "";
+  }
+
+  async function fetchDefinition(word) {
+    try {
+      const res = await fetch(`https://en.wiktionary.org/api/rest_v1/page/definition/${encodeURIComponent(word)}`);
+      if (!res.ok) throw new Error("Definition failed");
+      const data = await res.json();
+      if (data && data.en) {
+        const entry = data.en.find(e => e.partOfSpeech === "Noun" || e.partOfSpeech === "Verb" || e.partOfSpeech === "Adjective") || data.en[0];
+        if (entry && entry.definitions && entry.definitions.length > 0) {
+          const tempDiv = document.createElement("div");
+          tempDiv.innerHTML = entry.definitions[0].definition;
+          return tempDiv.textContent || tempDiv.innerText || "";
+        }
+      }
+    } catch (e) {}
+    return "";
+  }
+
+  $("addBtn").addEventListener("click", async () => {
+    const en = $("newEn").value.trim();
+    if (!en) { alert("الرجاء كتابة الكلمة بالإنجليزية."); return; }
+    if (words.some(w => norm(w.en) === norm(en))) { alert("هذه الكلمة موجودة مسبقاً في البنك!"); return; }
+
+    const btn = $("addBtn");
+    btn.disabled = true;
+    btn.textContent = "جاري جلب البيانات...";
+
+    const [ar, def] = await Promise.all([fetchTranslation(en), fetchDefinition(en)]);
+
+    btn.disabled = false;
+    btn.textContent = "ترجمة وإضافة";
+
+    if (!ar && !def) { alert("لم يتم العثور على ترجمة أو تعريف."); return; }
+
+    words.push({ en: en, ar: ar || "غير متوفر", def: def || "", s: 0 });
+    saveWords();
+    updateCount();
+    $("newEn").value = "";
     $("newEn").focus();
     renderBank();
   });
 
-  /* ---------- Bank Render ---------- */
   function renderBank() {
     updateCount();
     const list = $("bankList");
@@ -266,27 +595,21 @@ nav.tabs button[aria-selected="true"] .count { background: rgba(255,255,255,.22)
       list.replaceChildren(h("div", { class: "card empty" }, h("b", null, "البنك فاضي"), "أضف كلماتك الأولى لتبدأ الاختبار!"));
       return;
     }
-
-    // الترتيب الأبجدي حسب الكلمة الإنجليزية
     const sortedWords = words.slice().sort((a, b) => a.en.localeCompare(b.en));
-
     list.replaceChildren(
       h("div", { class: "words" }, sortedWords.map((w) => {
         const isMastered = w.s >= MASTER_LIMIT;
         return h("div", { class: "word" + (isMastered ? " mastered" : "") },
-          h("div", null,
+          h("div", { style: "flex:1;" },
             h("div", { class: "en-row" }, h("div", { class: "en", dir: "ltr" }, w.en), speakBtn(w.en)),
             h("div", { class: "ar" }, w.ar),
+            w.def ? h("div", { class: "def" }, w.def) : null,
             isMastered ? h("div", { class: "streak-badge" }, "✓ متقنة") : 
               h("div", { class: "streak-badge" }, (w.s || 0) + " / " + MASTER_LIMIT)
           ),
           h("div", { style: "display:flex; flex-direction:column; gap:6px;" },
-            isMastered ? h("button", { class: "spk", type: "button", title: "إعادة للأسئلة", onclick: () => {
-              w.s = 0; saveWords(); renderBank(); startRound();
-            }}, "↺") : null,
-            h("button", { class: "spk del", type: "button", title: "حذف", onclick: () => {
-              if(confirm("حذف هذه الكلمة؟")) { words = words.filter(x => x !== w); saveWords(); renderBank(); startRound(); }
-            }}, "✕")
+            isMastered ? h("button", { class: "spk", type: "button", title: "إعادة للأسئلة", onclick: () => { w.s = 0; saveWords(); renderBank(); startRound(); }}, "↺") : null,
+            h("button", { class: "spk del", type: "button", title: "حذف", onclick: () => { if(confirm("حذف هذه الكلمة؟")) { words = words.filter(x => x !== w); saveWords(); renderBank(); startRound(); } }}, "✕")
           )
         );
       }))
@@ -300,29 +623,58 @@ nav.tabs button[aria-selected="true"] .count { background: rgba(255,255,255,.22)
 
   $("exportBtn").addEventListener("click", () => {
     const blob = new Blob([JSON.stringify({ words }, null, 2)], { type: "application/json" });
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(blob); link.download = "tarjuman_words.json";
+    const link = document.createElement("a"); link.href = URL.createObjectURL(blob); link.download = "tarjuman_words.json";
     document.body.appendChild(link); link.click(); link.remove();
   });
   
   $("importBtn").addEventListener("click", () => $("importFile").click());
   $("importFile").addEventListener("change", async (ev) => {
-    const f = ev.target.files && ev.target.files[0];
-    ev.target.value = "";
+    const f = ev.target.files && ev.target.files[0]; ev.target.value = "";
     if (!f) return;
     try {
       const d = JSON.parse(await f.text());
       if (Array.isArray(d.words)) {
         const map = new Map(words.map(w => [norm(w.en), w]));
-        d.words.forEach(w => { if(w.en && w.ar) { w.s = w.s || 0; map.set(norm(w.en), w); } });
-        words = Array.from(map.values());
-        saveWords(); updateCount(); renderBank(); startRound();
+        d.words.forEach(w => { if(w.en && w.ar) { w.s = w.s || 0; w.def = w.def || ""; map.set(norm(w.en), w); } });
+        words = Array.from(map.values()); saveWords(); updateCount(); renderBank(); startRound();
         alert("تم استيراد الكلمات بنجاح!");
       }
     } catch (err) { alert("الملف غير صالح."); }
   });
 
-  /* ---------- Quiz Engine ---------- */
+  /* =========================================================
+     FLASHCARDS LOGIC
+     ========================================================= */
+  let flashState = { index: 0, flipped: false, deck: [] };
+  function renderFlashcards() {
+    const container = $("flashContainer");
+    if (!words.length) {
+      container.replaceChildren(h("div", { class: "card empty" }, h("b", null, "لا توجد بطاقات"), "أضف كلمات من البنك أولاً."));
+      return;
+    }
+    if (flashState.deck.length !== words.length) {
+      flashState.deck = shuffle(words); flashState.index = 0; flashState.flipped = false;
+    }
+    const w = flashState.deck[flashState.index];
+    const cardUI = h("div", { class: "flash-card", onclick: () => { flashState.flipped = !flashState.flipped; renderFlashcards(); } },
+      h("div", { class: "flash-word" }, w.en),
+      h("div", { class: "flash-hint" }, flashState.flipped ? "اضغط للعودة" : "اضغط لإظهار المعنى"),
+      flashState.flipped ? h("div", { class: "flash-back" },
+        h("div", { class: "flash-ar" }, w.ar),
+        w.def ? h("div", { class: "flash-def" }, w.def) : null
+      ) : null
+    );
+    const controls = h("div", { class: "flash-controls" },
+      h("button", { class: "btn", onclick: (e) => { e.stopPropagation(); if (flashState.index > 0) { flashState.index--; flashState.flipped = false; renderFlashcards(); } }, disabled: flashState.index === 0 }, "السابق"),
+      h("span", { class: "hint" }, (flashState.index + 1) + " / " + flashState.deck.length),
+      h("button", { class: "btn primary", onclick: (e) => { e.stopPropagation(); if (flashState.index < flashState.deck.length - 1) { flashState.index++; flashState.flipped = false; renderFlashcards(); } else { flashState.deck = shuffle(words); flashState.index = 0; flashState.flipped = false; renderFlashcards(); alert("أعدنا ترتيب البطاقات للبدء من جديد!"); } } }, flashState.index === flashState.deck.length - 1 ? "إنهاء وإعادة" : "التالي")
+    );
+    container.replaceChildren(h("div", { class: "card" }, cardUI, controls));
+  }
+
+  /* =========================================================
+     QUIZ ENGINE LOGIC
+     ========================================================= */
   let quiz = null;
   const TRUE_ = "صح", FALSE_ = "غلط";
 
@@ -331,10 +683,11 @@ nav.tabs button[aria-selected="true"] .count { background: rgba(255,255,255,.22)
     if (all.length >= 4) {
       types = ["mc_ar", "mc_en", "tf", "scramble"];
       if (canSpeak) types.push("listen");
+      const wordsWithDefs = all.filter(o => o.def && o.def.length > 3);
+      if (wordsWithDefs.length >= 4) types.push("def_en", "def_match");
     } else {
       types = ["flip", "type_en", "type_ar"];
     }
-
     const type = types[Math.floor(Math.random() * types.length)];
     const q = { w, type };
 
@@ -360,30 +713,30 @@ nav.tabs button[aria-selected="true"] .count { background: rgba(255,255,255,.22)
       q.answer = w.en;
       let letters = w.en.toUpperCase().split("");
       let scrambled = shuffle(letters).join("");
-      while (scrambled === w.en.toUpperCase() && w.en.length > 1) {
-        scrambled = shuffle(letters).join("");
-      }
+      while (scrambled === w.en.toUpperCase() && w.en.length > 1) { scrambled = shuffle(letters).join(""); }
       q.scrambled = scrambled;
     }
     else if (type === "type_en" || type === "type_ar") {
       q.answer = type === "type_en" ? w.en : w.ar;
     }
+    else if (type === "def_en" || type === "def_match") {
+      if (!w.def) { q.type = "mc_ar"; q.answer = w.ar; q.options = shuffle([w.ar, ...shuffle(all.filter(o=>o.ar!==w.ar)).slice(0,3).map(o=>o.ar)]); return q; }
+      const defs = all.filter(o => o.def && o.def.length > 3 && norm(o.def) !== norm(w.def)).map(o => o.def);
+      if (type === "def_en") {
+        q.answer = w.def; q.options = shuffle([w.def, ...shuffle(defs).slice(0, 3)]);
+      } else {
+        q.answer = w.en; const distW = all.filter(o => o.def && norm(o.en) !== norm(w.en)).map(o => o.en);
+        q.options = shuffle([w.en, ...shuffle(distW).slice(0, 3)]);
+      }
+    }
     return q;
   }
 
   function startRound() {
-    // استبعاد الكلمات المتقنة (30 إجابة صحيحة)
     const activeWords = words.filter(w => (w.s || 0) < MASTER_LIMIT);
-    
-    if (!activeWords.length) { 
-      quiz = null; 
-      renderQuiz(); 
-      return; 
-    }
-    
+    if (!activeWords.length) { quiz = null; renderQuiz(); return; }
     const pool = shuffle(activeWords).slice(0, 10);
     const qs = pool.map(w => buildQ(w, words));
-    
     quiz = { qs, i: 0, score: 0, missed: [], answered: false, picked: null, flipped: false, typed: "", lastOk: false, scrambleBuilt: "" };
     renderQuiz();
   }
@@ -391,14 +744,9 @@ nav.tabs button[aria-selected="true"] .count { background: rgba(255,255,255,.22)
   function record(word, ok) {
     const w = words.find(x => norm(x.en) === norm(word.en));
     if (w) {
-      if (ok) {
-        w.s = (w.s || 0) + 1;
-      } else {
-        w.s = 0; // تصفير السلسلة عند الخطأ
-      }
+      if (ok) { w.s = (w.s || 0) + 1; } else { w.s = 0; }
       saveWords();
     }
-    
     if (!ok) quiz.missed.push(word); else quiz.score++;
   }
 
@@ -416,7 +764,7 @@ nav.tabs button[aria-selected="true"] .count { background: rgba(255,255,255,.22)
   function optionsBlock(q, ltr) {
     const opts = h("div", { class: "opts" });
     q.options.forEach((o) => {
-      const b = h("button", { class: "opt", type: "button", dir: ltr ? "ltr" : null, disabled: quiz.answered, onclick: () => finish(norm(o) === norm(q.answer), o) }, o);
+      const b = h("button", { class: "opt", type: "button", dir: ltr ? "ltr" : null, disabled: quiz.answered, onclick: () => finish(norm(o) === norm(q.answer), o), style: q.type.includes("def") ? "font-size:15px; text-align:left; direction:ltr;" : "" }, o);
       if (quiz.answered) { if (norm(o) === norm(q.answer)) b.classList.add("right"); else if (quiz.picked === o) b.classList.add("wrong"); }
       opts.append(b);
     });
@@ -428,32 +776,22 @@ nav.tabs button[aria-selected="true"] .count { background: rgba(255,255,255,.22)
     const label = (t) => h("p", { class: "q-label" }, t);
     
     switch (q.type) {
-      case "mc_ar": 
-        card.append(label("ويش معنى هذي الكلمة بالعربي؟"), h("div", { class: "q-word", dir: "ltr" }, w.en), optionsBlock(q, false)); 
-        break;
-      case "mc_en": 
-        card.append(label("ويش الكلمة بالإنجليزي لهذا المعنى؟"), h("div", { class: "q-word rtl" }, w.ar), optionsBlock(q, true)); 
-        break;
-      case "listen": 
-        card.append(label("استمع للكلمة… ويش معناها بالعربي؟"), h("div", { class: "listen-row" }, speakBtn(w.en, "استمع"), speakBtn(w.en, "ببطء", true)), optionsBlock(q, false)); 
-        break;
-      case "tf": 
-        card.append(label("الكلمة ومعناها… صح ولا غلط؟"), h("div", { class: "q-word", dir: "ltr" }, w.en), h("div", { class: "q-sub" }, "= " + q.shownAr), optionsBlock(q, false)); 
-        break;
+      case "mc_ar": card.append(label("ويش معنى هذي الكلمة بالعربي؟"), h("div", { class: "q-word", dir: "ltr" }, w.en), optionsBlock(q, false)); break;
+      case "mc_en": card.append(label("ويش الكلمة بالإنجليزي لهذا المعنى؟"), h("div", { class: "q-word rtl" }, w.ar), optionsBlock(q, true)); break;
+      case "listen": card.append(label("استمع للكلمة… ويش معناها بالعربي؟"), h("div", { class: "listen-row" }, speakBtn(w.en, "استمع"), speakBtn(w.en, "ببطء", true)), optionsBlock(q, false)); break;
+      case "tf": card.append(label("الكلمة ومعناها… صح ولا غلط؟"), h("div", { class: "q-word", dir: "ltr" }, w.en), h("div", { class: "q-sub" }, "= " + q.shownAr), optionsBlock(q, false)); break;
+      case "def_en": card.append(label("اختر التعريف الإنجليزي الصحيح:"), h("div", { class: "q-word", dir: "ltr" }, w.en), optionsBlock(q, true)); break;
+      case "def_match": card.append(label("أي كلمة تطابق هذا التعريف؟"), h("div", { class: "q-sub", dir: "ltr", style: "font-size:20px; text-align:left; font-style:italic;" }, w.def), optionsBlock(q, true)); break;
       case "type_en": {
-        const inp = h("input", { type: "text", class: "type-in" + (quiz.answered ? (quiz.lastOk ? " right" : " wrong") : ""), dir: "ltr",
-          autocomplete: "off", autocapitalize: "off", spellcheck: "false", placeholder: "اكتب الكلمة هنا…", disabled: quiz.answered,
-          value: quiz.typed || "" });
+        const inp = h("input", { type: "text", class: "type-in" + (quiz.answered ? (quiz.lastOk ? " right" : " wrong") : ""), dir: "ltr", autocomplete: "off", autocapitalize: "off", spellcheck: "false", placeholder: "اكتب الكلمة هنا…", disabled: quiz.answered, value: quiz.typed || "" });
         const submit = () => { if (quiz.answered || !inp.value.trim()) return; quiz.typed = inp.value; finish(norm(inp.value) === norm(q.answer), inp.value); };
         inp.addEventListener("keydown", (e) => { if (e.key === "Enter") submit(); });
-        card.append(label("اكتب الكلمة بالإنجليزي لهذا المعنى"), h("div", { class: "q-word rtl" }, w.ar), inp);
+        card.append(label("اكتب الكلمة بالإنجليزي"), h("div", { class: "q-word rtl" }, w.ar), inp);
         if (!quiz.answered) card.append(h("div", { class: "row", style: "justify-content:center" }, h("button", { class: "btn primary", onclick: submit }, "تحقق")));
         break;
       }
       case "type_ar": {
-        const inp = h("input", { type: "text", class: "type-in" + (quiz.answered ? (quiz.lastOk ? " right" : " wrong") : ""), dir: "rtl",
-          autocomplete: "off", autocapitalize: "off", spellcheck: "false", placeholder: "اكتب المعنى هنا…", disabled: quiz.answered,
-          value: quiz.typed || "" });
+        const inp = h("input", { type: "text", class: "type-in" + (quiz.answered ? (quiz.lastOk ? " right" : " wrong") : ""), dir: "rtl", autocomplete: "off", autocapitalize: "off", spellcheck: "false", placeholder: "اكتب المعنى هنا…", disabled: quiz.answered, value: quiz.typed || "" });
         const submit = () => { if (quiz.answered || !inp.value.trim()) return; quiz.typed = inp.value; finish(normAr(inp.value) === normAr(q.answer), inp.value); };
         inp.addEventListener("keydown", (e) => { if (e.key === "Enter") submit(); });
         card.append(label("اكتب معنى هذه الكلمة بالعربي"), h("div", { class: "q-word", dir: "ltr" }, w.en), inp);
@@ -461,104 +799,67 @@ nav.tabs button[aria-selected="true"] .count { background: rgba(255,255,255,.22)
         break;
       }
       case "scramble": {
-        card.append(label("رتب الحروف لتكوين الكلمة الإنجليزية"), h("div", { class: "q-word rtl" }, w.ar));
-        
+        card.append(label("رتب الحروف لتكوين الكلمة"), h("div", { class: "q-word rtl" }, w.ar));
         const answerArea = h("div", { class: "scr-answer", dir: "ltr" }, quiz.scrambleBuilt || " ");
         card.append(answerArea);
-        
         const lettersBox = h("div", { class: "scramble-letters", dir: "ltr" });
-        const letters = q.scrambled.split("");
-        
-        letters.forEach((char, index) => {
+        q.scrambled.split("").forEach((char) => {
           const btn = h("button", { class: "scr-btn", type: "button" }, char);
           btn.addEventListener("click", () => {
             if (quiz.answered) return;
-            quiz.scrambleBuilt += char;
-            btn.disabled = true;
+            quiz.scrambleBuilt += char; btn.disabled = true;
             answerArea.textContent = quiz.scrambleBuilt;
-            
-            if (quiz.scrambleBuilt.length === q.answer.length) {
-              finish(norm(quiz.scrambleBuilt) === norm(q.answer));
-            }
+            if (quiz.scrambleBuilt.length === q.answer.length) finish(norm(quiz.scrambleBuilt) === norm(q.answer));
           });
           lettersBox.append(btn);
         });
-        
         card.append(lettersBox);
-        
-        const resetBtn = h("button", { class: "btn small", style: "margin-bottom:15px", onclick: () => {
-            if (quiz.answered) return;
-            quiz.scrambleBuilt = "";
-            answerArea.textContent = " ";
-            Array.from(lettersBox.children).forEach(b => b.disabled = false);
-        }}, "إعادة المحاولة");
-        
-        if (!quiz.answered) card.append(h("div", { class: "center" }, resetBtn));
+        if (!quiz.answered) card.append(h("div", { class: "center" }, h("button", { class: "btn small", style: "margin-bottom:15px", onclick: () => { if (!quiz.answered) { quiz.scrambleBuilt = ""; answerArea.textContent = " "; Array.from(lettersBox.children).forEach(b => b.disabled = false); } }}, "إعادة المحاولة")));
         break;
       }
-      default: // Flip
+      default:
         card.append(label("ويش معنى هذي الكلمة بالعربي؟"), h("div", { class: "q-word", dir: "ltr" }, w.en), h("div", { class: "speak-row" }, speakBtn(w.en, "استمع للنطق")),
           h("div", { class: "reveal" + (quiz.flipped ? "" : " hidden") }, quiz.flipped ? w.ar : "فكّر بالمعنى، وبعدين اضغط «اعرض المعنى»"));
         if (!quiz.flipped) card.append(h("div", { class: "center" }, h("button", { class: "btn primary", onclick: () => { quiz.flipped = true; renderQuiz(); } }, "اعرض المعنى")));
-        else if (!quiz.answered) card.append(h("div", { class: "row", style: "justify-content:center" },
-          h("button", { class: "btn", onclick: () => finish(true) }, "كنت أعرفها"),
-          h("button", { class: "btn", onclick: () => finish(false) }, "ما كنت أعرفها")));
+        else if (!quiz.answered) card.append(h("div", { class: "row", style: "justify-content:center" }, h("button", { class: "btn", onclick: () => finish(true) }, "كنت أعرفها"), h("button", { class: "btn", onclick: () => finish(false) }, "ما كنت أعرفها")));
     }
   }
 
   function renderQuiz() {
     const box = $("quizBox");
     const activeWords = words.filter(w => (w.s || 0) < MASTER_LIMIT);
-
     if (!quiz || !quiz.qs.length) {
       let title = "بنك الكلمات فاضي";
-      let sub = "اذهب لتبويب (بنك الكلمات) وأضف كلماتك الأولى.";
-      
-      if (words.length > 0 && activeWords.length === 0) {
-        title = "ما بقى كلمات للأسئلة 🎉";
-        sub = "لقد أتقنت جميع الكلمات (30 إجابة صحيحة متتالية). يمكنك إضافة كلمات جديدة أو إعادة تصفير الإتقان من بنك الكلمات.";
-      } else if (words.length > 0 && activeWords.length > 0) {
-        title = "لا توجد كلمات كافية";
-        sub = "أضف كلمات أكثر من تبويب (بنك الكلمات) لتبدأ الاختبار.";
-      }
-      
+      let sub = "اذهب لتبويب (البنك) وأضف كلماتك الأولى.";
+      if (words.length > 0 && activeWords.length === 0) { title = "ما بقى كلمات للأسئلة 🎉"; sub = "لقد أتقنت جميع الكلمات (30 إجابة صحيحة متتالية)."; } 
       box.replaceChildren(h("div", { class: "card empty" }, h("b", null, title), sub));
       return;
     }
     if (quiz.i >= quiz.qs.length) { renderDone(box); return; }
-
     const q = quiz.qs[quiz.i], w = q.w;
     const pct = Math.round((quiz.i / quiz.qs.length) * 100);
     const card = h("div", { class: "card quiz" },
       h("h2", null, "اختبر نفسك"),
       h("div", { class: "meta" }, h("span", null, "سؤال " + (quiz.i + 1) + " من " + quiz.qs.length), h("span", null, "الصح: " + quiz.score)),
       h("div", { class: "bar", "aria-hidden": "true" }, h("i", { style: "width:" + pct + "%" })));
-    
     renderQuestion(card, q);
-
     if (quiz.answered) {
       const ok = quiz.lastOk;
       let wrongMsg = "غلط.";
       if (q.type === "tf") wrongMsg = "غلط. الصحيح: " + w.en + " = " + w.ar;
+      else if (q.type === "def_en" || q.type === "def_match") wrongMsg = "غلط. الجواب الصحيح: " + q.answer;
       else wrongMsg = "غلط. الجواب الصحيح: " + (q.answer || w.ar);
-
       card.append(h("div", { class: "feedback " + (ok ? "good" : "bad") }, ok ? "صح! 👏" : wrongMsg));
       card.append(h("div", { class: "recap" }, h("span", { class: "en", dir: "ltr" }, w.en), "=", h("span", null, w.ar), speakBtn(w.en)));
-      
-      // عرض سلسلة الإتقان
       const updatedWord = words.find(x => norm(x.en) === norm(w.en));
       if (updatedWord && ok) {
-        if (updatedWord.s >= MASTER_LIMIT) {
-          card.append(h("p", { class: "hint center", style: "color:var(--good); font-weight:bold; margin-top:8px;" }, "🎉 مبروك! أتقنت هذه الكلمة ولن تُسأل عنها مجدداً."));
-        } else {
-          card.append(h("p", { class: "hint center", style: "margin-top:8px;" }, "سلسلة الإجابة الصحيحة: " + updatedWord.s + " / " + MASTER_LIMIT));
-        }
+        if (updatedWord.s >= MASTER_LIMIT) card.append(h("p", { class: "hint center", style: "color:var(--good); font-weight:bold; margin-top:8px;" }, "🎉 مبروك! أتقنت هذه الكلمة."));
+        else card.append(h("p", { class: "hint center", style: "margin-top:8px;" }, "سلسلة الإجابة: " + updatedWord.s + " / " + MASTER_LIMIT));
       }
-
       card.append(h("div", { class: "row", style: "justify-content:center", marginTop: "10px" }, h("button", { class: "btn primary", onclick: nextQ }, quiz.i + 1 >= quiz.qs.length ? "شوف النتيجة" : "السؤال التالي")));
     }
     box.replaceChildren(card);
-    if (q.type === "listen" && !quiz.answered && !q.spoken) { q.spoken = true; speak(w.en, false); }
+    if (q.type === "listen" && !quiz.answered && !q.spoken) { q.spoken = true; window.speak(w.en, false); }
     if ((q.type === "type_en" || q.type === "type_ar") && !quiz.answered) { const el = box.querySelector(".type-in"); if (el) el.focus(); }
   }
 
@@ -573,18 +874,20 @@ nav.tabs button[aria-selected="true"] .count { background: rgba(255,255,255,.22)
       card.append(h("div", { class: "missed" }, h("p", { class: "words-title" }, "كلمات تحتاج مراجعة"), 
         h("div", { class: "words" }, quiz.missed.map(w => h("div", { class: "word" }, h("div", { class: "en", dir: "ltr" }, w.en), h("div", { class: "ar" }, w.ar))))));
     }
-    card.append(h("div", { class: "row", style: "justify-content:center", marginTop: "20px" },
-      h("button", { class: "btn primary", onclick: () => startRound() }, "جولة جديدة")));
+    card.append(h("div", { class: "row", style: "justify-content:center", marginTop: "20px" }, h("button", { class: "btn primary", onclick: () => startRound() }, "جولة جديدة")));
     box.replaceChildren(card);
   }
 
-  /* ---------- Init ---------- */
   updateCount();
   renderBank();
   startRound();
+  renderFlashcards();
   
   if ("serviceWorker" in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register("sw.js").catch(() => {});
 })();
 </script>
+
+<!-- السطر الجديد الذي طلبته -->
+<script src="plus.js"></script>
 </body>
 </html>

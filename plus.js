@@ -22,7 +22,8 @@
   async function tr(text) {
     text = (text || "").trim(); if (!text) return null;
     var k = text.toLowerCase(); if (C[k]) return C[k];
-    var q = encodeURIComponent(text), r = null;
+    var q = encodeURIComponent(text), r = null, def = "";
+    
     try {
       var d = await T("https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ar&dt=t&dt=bd&q=" + q);
       var t = (d[0] || []).map(function (x) { return x[0]; }).join("");
@@ -32,25 +33,49 @@
         r = { t: t, a: a.filter(function (x, i) { return x !== t && a.indexOf(x) === i; }).slice(0, 5) };
       }
     } catch (e) {}
+    
     if (!r) try {
       var m = await T("https://api.mymemory.translated.net/get?q=" + q + "&langpair=en|ar");
       var mt = m && m.responseData && m.responseData.translatedText;
       if (mt && !/MYMEMORY WARNING|INVALID|QUERY LENGTH/i.test(mt)) r = { t: mt, a: [] };
     } catch (e) {}
+    
     if (!r) try {
       var l = await T("https://lingva.ml/api/v1/en/ar/" + q);
       if (l && l.translation) r = { t: l.translation, a: [] };
     } catch (e) {}
-    if (r) { C[k] = r; saveCache(); }
+
+    // جلب الشرح الإنجليزي من Wiktionary
+    try {
+      var w = await T("https://en.wiktionary.org/api/rest_v1/page/definition/" + q);
+      if (w && w.en && w.en[0] && w.en[0].definitions[0]) {
+         var temp = document.createElement("div");
+         temp.innerHTML = w.en[0].definitions[0].definition;
+         def = temp.textContent || temp.innerText;
+      }
+    } catch(e) {}
+
+    if (r) {
+      r.def = def;
+      C[k] = r; saveCache();
+    } else if (def) {
+      r = { t: "غير متوفر", a: [], def: def };
+      C[k] = r; saveCache();
+    }
     return r;
   }
+  
   // يعترض طلبات MyMemory القديمة في التطبيق ويمررها للمحرك الجديد
   window.fetch = function (u, o) {
     var s = String(u);
     if (s.indexOf("api.mymemory.translated.net/get") > -1) {
       var q = new URL(s).searchParams.get("q");
       return tr(q).then(function (r) {
-        return new Response(JSON.stringify({ responseData: { translatedText: r ? r.t : "" } }), { status: r ? 200 : 502 });
+        return new Response(JSON.stringify({ 
+          responseData: { translatedText: r ? r.t : "" },
+          plusDef: r ? r.def : "",
+          plusAlts: r ? r.a : []
+        }), { status: r ? 200 : 502 });
       });
     }
     return of(u, o);
@@ -75,9 +100,10 @@
     "#pdfReaderWrapper .pdf-word.mastered-word{color:inherit;font-weight:inherit;border:0;background:linear-gradient(transparent 90%,var(--ac) 90%)}",
     "#pdfReaderWrapper .pdf-word.sel{background:var(--hl);box-shadow:0 0 0 3px var(--hl)}",
     ".bottom-sheet{max-width:720px;margin:0 auto;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px));max-height:75vh;overflow-y:auto}",
-    ".plus-alts{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}",
+    ".plus-alts{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}",
     ".plus-alts span{background:var(--accent-soft);color:var(--accent);padding:3px 12px;border-radius:99px;font-size:17px}",
-    ".plus-sent{font-size:18px;text-align:center;border-top:1px dashed var(--line);padding-top:10px}",
+    ".plus-def{font-size:16px;text-align:left;direction:ltr;margin-top:10px;padding:10px;background:var(--paper);border-radius:8px;color:var(--ink);font-family:'Lora',Georgia,serif;font-style:italic;border-left:3px solid var(--accent)}",
+    ".plus-sent{font-size:18px;text-align:center;border-top:1px dashed var(--line);padding-top:10px;margin-top:10px}",
     ".plus-sent small{display:block;direction:ltr;color:var(--muted);font-family:'Lora',Georgia,serif;font-style:italic;margin-bottom:6px;font-size:15px}"
   ].join("\n");
   document.head.appendChild(css);
@@ -128,12 +154,13 @@
     setTimeout(function () { area.scrollTop = r * (area.scrollHeight - area.clientHeight); }, 60);
   }).observe(area, { childList: true });
 
-  /* ========== 3) لوحة الترجمة: بدائل الكلمة + ترجمة الجملة ========== */
+  /* ========== 3) لوحة الترجمة: شرح إنجليزي + معاني متعددة + ترجمة الجملة ========== */
   var alts = document.createElement("div"); alts.className = "plus-alts";
+  var defDiv = document.createElement("div"); defDiv.className = "plus-def"; defDiv.style.display = "none";
   var sent = document.createElement("div"); sent.className = "plus-sent"; sent.style.display = "none";
   var sentBtn = document.createElement("button");
   sentBtn.className = "btn"; sentBtn.type = "button"; sentBtn.textContent = "ترجمة الجملة";
-  $("bsTranslation").after(alts, sent);
+  $("bsTranslation").after(alts, defDiv, sent);
   document.querySelector(".bs-actions").append(sentBtn);
 
   var selEl = null, curSentence = "";
@@ -144,16 +171,35 @@
     for (i = 0; i < parts.length; i++) { if (off < pos + parts[i].length) return parts[i].trim(); pos += parts[i].length; }
     return p.textContent.trim();
   }
+  
   area.addEventListener("click", async function (e) {
     var el = e.target.closest && e.target.closest(".pdf-word"); if (!el) return;
     if (selEl) selEl.classList.remove("sel");
     selEl = el; el.classList.add("sel");
     curSentence = sentenceOf(el);
-    alts.textContent = ""; sent.style.display = "none"; sentBtn.disabled = false;
+    
+    // إخفاء المحتوى القديم
+    alts.textContent = ""; 
+    defDiv.style.display = "none"; defDiv.textContent = "";
+    sent.style.display = "none"; sentBtn.disabled = false;
+    $("bsTranslation").textContent = "جاري البحث...";
+    
     var w = el.textContent, r = await tr(w);
     if (!r || $("bsWord").textContent !== w) return;
+    
+    // عرض الترجمة العربية
+    $("bsTranslation").textContent = r.t;
+    
+    // عرض الشرح الإنجليزي
+    if (r.def) {
+      defDiv.textContent = r.def;
+      defDiv.style.display = "block";
+    }
+    
+    // عرض المعاني المتعددة (البدائل)
     r.a.forEach(function (x) { var s = document.createElement("span"); s.textContent = x; alts.append(s); });
   });
+
   sentBtn.addEventListener("click", async function () {
     var s0 = curSentence; sentBtn.disabled = true;
     sent.style.display = "block"; sent.textContent = "جاري ترجمة الجملة...";
@@ -164,6 +210,13 @@
     sent.append(en, document.createTextNode(r ? r.t : "تعذّرت الترجمة، تأكد من الاتصال."));
     sentBtn.disabled = false;
   });
+  
   var oc = window.closeBottomSheet;
-  window.closeBottomSheet = function () { if (oc) oc(); if (selEl) selEl.classList.remove("sel"); };
+  window.closeBottomSheet = function () { 
+    if (oc) oc(); 
+    if (selEl) selEl.classList.remove("sel"); 
+    alts.textContent = "";
+    defDiv.style.display = "none";
+    sent.style.display = "none";
+  };
 })();

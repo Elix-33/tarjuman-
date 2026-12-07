@@ -8,21 +8,14 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#0E7C86">
 <link rel="manifest" href="manifest.json">
-<!-- استدعاء خط Lora الجميل للقراءة -->
 <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
-
 <style>
 :root {
   box-sizing: border-box; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px);
   --paper: #EAF1F2; --surface: #FFFFFF; --ink: #0E2A33; --muted: #5A6F77; --line: #CFDCDF;
   --accent: #0E7C86; --accent-ink: #FFFFFF; --accent-soft: #D7ECEE; --good: #1B8A4B; --good-soft: #D8F0E2;
   --bad: #C2383B; --bad-soft: #F8DEDF; --font: "Readex Pro", system-ui, "Segoe UI", Tahoma, "Noto Sans Arabic", sans-serif;
-  
-  /* ألوان خاصة بالكتاب */
-  --book-bg-light: #FAF7F2; /* لون ورق الكتاب */
-  --book-text-light: #2C2C2C;
-  --book-bg-dark: #1A1D1F;
-  --book-text-dark: #D1D5DB;
+  --book-bg-light: #FAF7F2; --book-text-light: #2C2C2C; --book-bg-dark: #1A1D1F; --book-text-dark: #D1D5DB;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -37,7 +30,6 @@
   --good-soft: #15382A; --bad: #FF8587; --bad-soft: #432024;
 }
 *, *::before, *::after { box-sizing: inherit; }
-html { scroll-padding-top: env(safe-area-inset-top, 0px); }
 body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font); font-size: 17px; line-height: 1.7; -webkit-font-smoothing: antialiased; }
 button, input, textarea { font: inherit; color: inherit; } button { cursor: pointer; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
@@ -120,70 +112,14 @@ nav.tabs button[aria-selected="true"] .count { background: rgba(255,255,255,.22)
 .flash-ar { font-size: 32px; font-weight: 600; color: var(--good); }
 .flash-def { font-size: 18px; color: var(--muted); direction: ltr; margin-top: 10px; font-style: italic; }
 .flash-controls { display: flex; justify-content: space-between; align-items: center; margin-top: 20px; }
-
-/* =========================================
-   تصميم الكتاب (Book Reader Styles)
-   ========================================= */
-.pdf-reader-wrapper {
-  background-color: var(--paper);
-  padding: 10px 0;
-  border-radius: 12px;
-}
-
-.pdf-text-area { 
-  direction: ltr; 
-  text-align: justify; 
-  font-family: 'Lora', 'Georgia', serif; /* خط يشبه الكتب */
-  font-size: 19px; 
-  line-height: 1.9; 
-  color: var(--book-text-light);
-  background-color: var(--book-bg-light);
-  padding: 40px 30px; 
-  border-radius: 8px; 
-  margin-top: 15px; 
-  max-height: 65vh; 
-  overflow-y: auto; 
-  box-shadow: inset 0 0 30px rgba(0,0,0,0.03), 0 10px 30px rgba(0,0,0,0.05);
-  border: 1px solid rgba(0,0,0,0.05);
-}
-
-:root[data-theme="dark"] .pdf-text-area,
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pdf-text-area {
-  color: var(--book-text-dark);
-  background-color: var(--book-bg-dark);
-  box-shadow: inset 0 0 30px rgba(0,0,0,0.2), 0 10px 30px rgba(0,0,0,0.2);
-  border: 1px solid rgba(255,255,255,0.05);
-}}
-
-.pdf-text-area p {
-  margin-bottom: 1.5em;
-  text-indent: 1.5em; /* إزاحة السطر الأول مثل الكتب */
-}
-
-.pdf-word { 
-  cursor: pointer; 
-  display: inline-block; 
-  padding: 0 2px; 
-  border-radius: 3px; 
-  transition: all 0.2s; 
-}
+.pdf-reader-wrapper { background-color: var(--paper); padding: 10px 0; border-radius: 12px; }
+.pdf-text-area { direction: ltr; text-align: justify; font-family: 'Lora', 'Georgia', serif; font-size: 19px; line-height: 1.9; color: var(--book-text-light); background-color: var(--book-bg-light); padding: 40px 30px; border-radius: 8px; margin-top: 15px; max-height: 65vh; overflow-y: auto; box-shadow: inset 0 0 30px rgba(0,0,0,0.03), 0 10px 30px rgba(0,0,0,0.05); border: 1px solid rgba(0,0,0,0.05); }
+:root[data-theme="dark"] .pdf-text-area, @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pdf-text-area { color: var(--book-text-dark); background-color: var(--book-bg-dark); box-shadow: inset 0 0 30px rgba(0,0,0,0.2), 0 10px 30px rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.05); }}
+.pdf-text-area p { margin-bottom: 1.5em; text-indent: 1.5em; }
+.pdf-word { cursor: pointer; display: inline-block; padding: 0 2px; border-radius: 3px; transition: all 0.2s; }
 .pdf-word:hover { background: var(--accent-soft); }
-
-/* تلوين الكلمات في البنك */
-.pdf-word.in-bank { 
-  color: #1B8A4B; /* أخضر داكن يناسب ورق الكتاب */
-  font-weight: 600;
-  border-bottom: 2px dotted #1B8A4B;
-}
-
-/* تلوين الكلمات المتقنة */
-.pdf-word.mastered-word { 
-  color: #0E7C86; /* لون أزرق مميز */
-  font-weight: 700;
-  border-bottom: 2px solid #0E7C86;
-}
-
-/* شريط الترجمة السفلي */
+.pdf-word.in-bank { color: #1B8A4B; font-weight: 600; border-bottom: 2px dotted #1B8A4B; }
+.pdf-word.mastered-word { color: #0E7C86; font-weight: 700; border-bottom: 2px solid #0E7C86; }
 .bottom-sheet { position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface); border-top-left-radius: 20px; border-top-right-radius: 20px; box-shadow: 0 -4px 20px rgba(0,0,0,0.15); padding: 20px; transform: translateY(100%); transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); z-index: 100; display: flex; flex-direction: column; gap: 12px; border-top: 3px solid var(--accent); }
 .bottom-sheet.show { transform: translateY(0); }
 .bs-header { display: flex; justify-content: space-between; align-items: center; font-size: 22px; font-weight: 700; direction: ltr; font-family: 'Lora', serif; }
@@ -219,13 +155,11 @@ nav.tabs button[aria-selected="true"] .count { background: rgba(255,255,255,.22)
     <section id="viewPdf" role="tabpanel" aria-labelledby="tabPdf" class="hidden-view">
       <div class="card">
         <h2 style="margin:0 0 12px;font-size:18px">قارئ القصص التفاعلي</h2>
-        <p class="hint" style="margin-bottom:12px;">ارفع ملف PDF، واضغط على أي كلمة لترجمتها. الكلمات الموجودة في بنكك ستظهر بلون مميز.</p>
+        <p class="hint" style="margin-bottom:12px;">ارفع ملف PDF، واضغط على أي كلمة لترجمتها وقراءة شرحها. الكلمات الموجودة في بنكك ستظهر بلون مميز.</p>
         <input type="file" id="pdfFile" accept="application/pdf" style="display:none">
         <button class="btn primary" id="uploadPdfBtn" style="width:100%;">اختر ملف PDF من جهازك</button>
         <div id="pdfProgress" class="hint center" style="margin-top:10px;"></div>
       </div>
-      
-      <!-- حاوية الكتاب -->
       <div class="pdf-reader-wrapper hidden-view" id="pdfReaderWrapper">
         <div id="pdfTextArea" class="pdf-text-area"></div>
       </div>
@@ -239,7 +173,7 @@ nav.tabs button[aria-selected="true"] .count { background: rgba(255,255,255,.22)
       </div>
 
       <div class="sec-title row" style="margin: 20px 0 10px; justify-content: space-between;">
-        <h2 style="margin:0; font-size:19px;">الكلمات (أبجدياً)</h2>
+        <h2 style="margin:0; font-size:19px;">بنك الكلمات</h2>
         <div>
           <button class="btn small" id="exportBtn">تصدير</button>
           <button class="btn small" id="importBtn">استيراد</button>
@@ -248,12 +182,14 @@ nav.tabs button[aria-selected="true"] .count { background: rgba(255,255,255,.22)
         </div>
       </div>
       
+      <!-- شريط البحث الجديد -->
+      <input type="text" id="bankSearch" class="input-field" placeholder="🔍 ابحث عن كلمة بالعربي أو الإنجليزي..." autocomplete="off">
+      
       <div id="bankList"></div>
     </section>
   </main>
 </div>
 
-<!-- الشريط السفلي للترجمة -->
 <div id="bottomSheet" class="bottom-sheet">
   <div class="bs-header">
     <span id="bsWord">Word</span>
@@ -364,11 +300,12 @@ pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs
   $("tabBank").addEventListener("click", () => showTab("bank"));
   function updateCount() { $("wordCount").textContent = words.length; }
 
+  // مستمع لشريط البحث
+  $("bankSearch").addEventListener("input", renderBank);
+
   /* =========================================================
      PDF READER LOGIC
      ========================================================= */
-  let currentPdfWord = "";
-
   $("uploadPdfBtn").addEventListener("click", () => $("pdfFile").click());
 
   $("pdfFile").addEventListener("change", async (e) => {
@@ -395,12 +332,11 @@ pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs
         const page = await pdf.getPage(i);
         const textContent = await page.getTextContent();
         
-        // تجميع النص بطريقة أفضل
         let lastY = null;
         let pageStr = "";
         textContent.items.forEach(item => {
           if (lastY !== null && Math.abs(item.transform[5] - lastY) > 5) {
-             pageStr += "\n\n"; // فقرة جديدة إذا تغير الارتفاع بشكل كبير
+             pageStr += "\n\n";
           } else if (lastY !== null && Math.abs(item.transform[5] - lastY) > 1) {
              pageStr += " "; 
           }
@@ -427,15 +363,12 @@ pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs
     const textArea = $("pdfTextArea");
     textArea.innerHTML = "";
     
-    // تقسيم النص إلى فقرات بناءً على الأسطر الجديدة
     const paragraphs = text.split(/\n\s*\n/);
     const fragment = document.createDocumentFragment();
     
     paragraphs.forEach(para => {
       if (!para.trim()) return;
       const pElement = document.createElement("p");
-      
-      // تقسيم الفقرة إلى كلمات
       const tokens = para.match(/([a-zA-Z]+(?:'[a-zA-Z]+)?)|[^a-zA-Z]+/g) || [];
       
       tokens.forEach(token => {
@@ -480,15 +413,22 @@ pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs
     }
     
     try {
+      // استخدام المحرك المعترض من plus.js (الذي يجلب ترجمة + شرح + بدائل)
       const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(word)}&langpair=en|ar`);
       const data = await res.json();
-      const translated = data?.responseData?.translatedText || "لم يتم العثور على ترجمة";
       
+      const translated = data?.responseData?.translatedText || "لم يتم العثور على ترجمة";
+      const def = data?.plusDef || "";
+      const alts = data?.plusAlts || [];
+      
+      // عرض الترجمة
       $("bsTranslation").textContent = translated;
+      
+      // إضافة الشرح الإنجليزي (سيتم عرضه بواسطة plus.js في الشريط السفلي)
       
       const btn = $("bsAddBtn");
       btn.style.display = "block";
-      btn.onclick = () => addWordFromPdf(word, translated, spanElement);
+      btn.onclick = () => addWordFromPdf(word, translated, def, spanElement);
       
     } catch (e) {
       $("bsTranslation").textContent = "خطأ في الاتصال بالإنترنت.";
@@ -499,30 +439,18 @@ pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs
     $("bottomSheet").classList.remove("show");
   };
 
-  async function addWordFromPdf(en, ar, spanElement) {
+  async function addWordFromPdf(en, ar, def, spanElement) {
     if (words.some(w => norm(w.en) === norm(en))) return;
     
     $("bsAddBtn").textContent = "جاري الإضافة...";
     $("bsAddBtn").disabled = true;
-    
-    let def = "";
-    try {
-      const res = await fetch(`https://en.wiktionary.org/api/rest_v1/page/definition/${encodeURIComponent(en)}`);
-      const data = await res.json();
-      if (data && data.en && data.en[0] && data.en[0].definitions[0]) {
-         const temp = document.createElement("div");
-         temp.innerHTML = data.en[0].definitions[0].definition;
-         def = temp.textContent || temp.innerText;
-      }
-    } catch (e) {}
 
-    words.push({ en: en, ar: ar, def: def, s: 0 });
+    words.push({ en: en, ar: ar, def: def || "", s: 0 });
     saveWords();
     updateCount();
     
     if (spanElement) {
       spanElement.classList.add("in-bank");
-      // إزالة كلاس المتقنة إذا كانت موجودة (لأنها كلمة جديدة)
       spanElement.classList.remove("mastered-word");
     }
     
@@ -542,26 +470,14 @@ pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs
       const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(word)}&langpair=en|ar`);
       if (!res.ok) throw new Error("Translation failed");
       const data = await res.json();
-      if (data && data.responseData && data.responseData.translatedText) return data.responseData.translatedText;
-    } catch (e) {}
-    return "";
-  }
-
-  async function fetchDefinition(word) {
-    try {
-      const res = await fetch(`https://en.wiktionary.org/api/rest_v1/page/definition/${encodeURIComponent(word)}`);
-      if (!res.ok) throw new Error("Definition failed");
-      const data = await res.json();
-      if (data && data.en) {
-        const entry = data.en.find(e => e.partOfSpeech === "Noun" || e.partOfSpeech === "Verb" || e.partOfSpeech === "Adjective") || data.en[0];
-        if (entry && entry.definitions && entry.definitions.length > 0) {
-          const tempDiv = document.createElement("div");
-          tempDiv.innerHTML = entry.definitions[0].definition;
-          return tempDiv.textContent || tempDiv.innerText || "";
-        }
+      if (data && data.responseData && data.responseData.translatedText) {
+        return {
+           t: data.responseData.translatedText,
+           def: data.plusDef || ""
+        };
       }
     } catch (e) {}
-    return "";
+    return { t: "", def: "" };
   }
 
   $("addBtn").addEventListener("click", async () => {
@@ -573,14 +489,14 @@ pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs
     btn.disabled = true;
     btn.textContent = "جاري جلب البيانات...";
 
-    const [ar, def] = await Promise.all([fetchTranslation(en), fetchDefinition(en)]);
+    const result = await fetchTranslation(en);
 
     btn.disabled = false;
     btn.textContent = "ترجمة وإضافة";
 
-    if (!ar && !def) { alert("لم يتم العثور على ترجمة أو تعريف."); return; }
+    if (!result.t) { alert("لم يتم العثور على ترجمة."); return; }
 
-    words.push({ en: en, ar: ar || "غير متوفر", def: def || "", s: 0 });
+    words.push({ en: en, ar: result.t || "غير متوفر", def: result.def || "", s: 0 });
     saveWords();
     updateCount();
     $("newEn").value = "";
@@ -591,11 +507,26 @@ pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs
   function renderBank() {
     updateCount();
     const list = $("bankList");
+    const query = $("bankSearch").value.trim().toLowerCase();
+    
     if (!words.length) {
       list.replaceChildren(h("div", { class: "card empty" }, h("b", null, "البنك فاضي"), "أضف كلماتك الأولى لتبدأ الاختبار!"));
       return;
     }
-    const sortedWords = words.slice().sort((a, b) => a.en.localeCompare(b.en));
+
+    // تصفية الكلمات بناءً على البحث
+    const filteredWords = words.filter(w => 
+      w.en.toLowerCase().includes(query) || 
+      w.ar.toLowerCase().includes(query)
+    );
+
+    if (!filteredWords.length) {
+      list.replaceChildren(h("div", { class: "card empty" }, h("b", null, "لا توجد نتائج"), "لم يتم العثور على أي كلمة تطابق بحثك."));
+      return;
+    }
+
+    const sortedWords = filteredWords.slice().sort((a, b) => a.en.localeCompare(b.en));
+    
     list.replaceChildren(
       h("div", { class: "words" }, sortedWords.map((w) => {
         const isMastered = w.s >= MASTER_LIMIT;
@@ -886,8 +817,6 @@ pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs
   if ("serviceWorker" in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register("sw.js").catch(() => {});
 })();
 </script>
-
-<!-- السطر الجديد الذي طلبته -->
 <script src="plus.js"></script>
 </body>
 </html>

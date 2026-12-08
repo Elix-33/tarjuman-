@@ -1,4 +1,4 @@
-/* ترجمان — plus.js : محرك ترجمة مجاني متعدد المصادر + شكل جديد لقارئ القصص */
+/* ترجمان — plus.js : محرك ترجمة + شكل جديد لقارئ القصص */
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
@@ -6,7 +6,6 @@
   var lsGet = function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
   var lsSet = function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 
-  /* ========== 1) محرك الترجمة: Google (مجاني) ← MyMemory ← Lingva، مع كاش ========== */
   var CK = "tarjuman:tcache:v1", C = lsGet(CK, {});
   function saveCache() {
     var ks = Object.keys(C);
@@ -21,7 +20,13 @@
   }
   async function tr(text) {
     text = (text || "").trim(); if (!text) return null;
-    var k = text.toLowerCase(); if (C[k]) return C[k];
+    var k = text.toLowerCase(); if (C[k]) return C[k]; // إذا كانت محفوظة في الكاش، ارجعها فوراً
+    
+    // فحص إذا كان الهاتف بدون إنترنت
+    if (navigator.onLine === false) {
+      return { t: "غير متصل", a: [], def: "أنت غير متصل بالإنترنت. لا يمكن جلب ترجمة جديدة." };
+    }
+
     var q = encodeURIComponent(text), r = null, def = "";
     
     try {
@@ -45,7 +50,6 @@
       if (l && l.translation) r = { t: l.translation, a: [] };
     } catch (e) {}
 
-    // جلب الشرح الإنجليزي من Wiktionary
     try {
       var w = await T("https://en.wiktionary.org/api/rest_v1/page/definition/" + q);
       if (w && w.en && w.en[0] && w.en[0].definitions[0]) {
@@ -65,7 +69,6 @@
     return r;
   }
   
-  // يعترض طلبات MyMemory القديمة في التطبيق ويمررها للمحرك الجديد
   window.fetch = function (u, o) {
     var s = String(u);
     if (s.indexOf("api.mymemory.translated.net/get") > -1) {
@@ -137,7 +140,6 @@
   wrap.insertBefore(bar, area);
   apply();
 
-  // تقدّم القراءة + حفظ مكانك لكل كتاب
   var timer = null;
   area.addEventListener("scroll", function () {
     var max = area.scrollHeight - area.clientHeight, r = max > 0 ? area.scrollTop / max : 0;
@@ -154,7 +156,6 @@
     setTimeout(function () { area.scrollTop = r * (area.scrollHeight - area.clientHeight); }, 60);
   }).observe(area, { childList: true });
 
-  /* ========== 3) لوحة الترجمة: شرح إنجليزي + معاني متعددة + ترجمة الجملة ========== */
   var alts = document.createElement("div"); alts.className = "plus-alts";
   var defDiv = document.createElement("div"); defDiv.className = "plus-def"; defDiv.style.display = "none";
   var sent = document.createElement("div"); sent.className = "plus-sent"; sent.style.display = "none";
@@ -178,7 +179,6 @@
     selEl = el; el.classList.add("sel");
     curSentence = sentenceOf(el);
     
-    // إخفاء المحتوى القديم
     alts.textContent = ""; 
     defDiv.style.display = "none"; defDiv.textContent = "";
     sent.style.display = "none"; sentBtn.disabled = false;
@@ -187,16 +187,13 @@
     var w = el.textContent, r = await tr(w);
     if (!r || $("bsWord").textContent !== w) return;
     
-    // عرض الترجمة العربية
     $("bsTranslation").textContent = r.t;
     
-    // عرض الشرح الإنجليزي
     if (r.def) {
       defDiv.textContent = r.def;
       defDiv.style.display = "block";
     }
     
-    // عرض المعاني المتعددة (البدائل)
     r.a.forEach(function (x) { var s = document.createElement("span"); s.textContent = x; alts.append(s); });
   });
 

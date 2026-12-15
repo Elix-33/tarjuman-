@@ -1,43 +1,18 @@
-const CACHE_NAME = 'tarjuman-offline-v5';
-const ASSETS = [
-  './',
-  './index.html',
-  './plus.js',
-  './manifest.json',
-  'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
-  'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js',
-  'https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&display=swap'
-];
-
-self.addEventListener('install', (e) => {
+const C = 'tarjuman-v7';
+self.addEventListener('install', e => {
   self.skipWaiting();
-  e.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).catch(() => {}));
+  e.waitUntil(caches.open(C).then(c => c.addAll(['./', './index.html', './manifest.json'])).catch(() => {}));
 });
-
-self.addEventListener('activate', (e) => {
-  e.waitUntil(
-    caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))).then(() => self.clients.claim())
-  );
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C).map(x => caches.delete(x)))).then(() => self.clients.claim()));
 });
-
-self.addEventListener('fetch', (e) => {
-  if (e.request.method !== 'GET') return;
-  
-  // استراتيجية: ابحث في الكاش أولاً (للتطبيق)، وإذا لم يوجد اطلب من الإنترنت
-  e.respondWith(
-    caches.match(e.request).then((cached) => {
-      if (cached) return cached;
-      return fetch(e.request).then((res) => {
-        // لا تحفظ طلبات الترجمة في الكاش لتجنب المشاكل
-        if (e.request.url.includes('translate') || e.request.url.includes('mymemory')) return res;
-        return caches.open(CACHE_NAME).then((cache) => {
-          cache.put(e.request, res.clone());
-          return res;
-        });
-      }).catch(() => {
-        // في حال فشل الاتصال وعدم وجود الملف في الكاش
-        if (e.request.mode === 'navigate') return caches.match('./index.html');
-      });
-    })
-  );
+// Network-first for your own files (updates always show), cache only as offline fallback.
+self.addEventListener('fetch', e => {
+  const u = new URL(e.request.url);
+  if (e.request.method !== 'GET' || u.origin !== location.origin) return;
+  e.respondWith(fetch(e.request).then(r => {
+    const copy = r.clone();
+    caches.open(C).then(c => c.put(e.request, copy));
+    return r;
+  }).catch(() => caches.match(e.request).then(m => m || caches.match('./index.html'))));
 });

@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tarjuman — Translate & Practice</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#0E7C86">
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--paper:#EAF1F2;--surface:#fff;--ink:#0E2A33;--muted:#5A6F77;--line:#CFDCDF;--accent:#0E7C86;--on:#fff;--soft:#D7ECEE;--good:#1B8A4B;--goods:#D8F0E2;--bad:#C2383B;--bads:#F8DEDF;--font:-apple-system,"Segoe UI",system-ui,"Noto Sans Arabic",Tahoma,sans-serif;--serif:Georgia,"Times New Roman",serif;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--paper:#0A181D;--surface:#11262D;--ink:#E7F1F3;--muted:#93AAB2;--line:#234049;--accent:#4FC3CC;--on:#062228;--soft:#14383F;--good:#55D08A;--goods:#15382A;--bad:#FF8587;--bads:#432024}}
+:root[data-theme=dark]{--paper:#0A181D;--surface:#11262D;--ink:#E7F1F3;--muted:#93AAB2;--line:#234049;--accent:#4FC3CC;--on:#062228;--soft:#14383F;--good:#55D08A;--goods:#15382A;--bad:#FF8587;--bads:#432024}
+*,*::before,*::after{box-sizing:inherit}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 var(--font);-webkit-font-smoothing:antialiased}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding:18px 16px 64px}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+h1{margin:0;font-size:28px;line-height:1.2}h1 small{display:block;font-size:13px;font-weight:400;color:var(--muted)}
+h3{margin:0 0 10px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.round{border:1px solid var(--line);background:var(--surface);border-radius:999px;width:42px;height:42px}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:5px;margin-bottom:16px;position:sticky;top:calc(env(safe-area-inset-top,0px) + 6px);z-index:5}
+nav button{border:0;background:none;border-radius:10px;padding:10px 4px;font-weight:600;color:var(--muted);font-size:15px}
+nav button[aria-selected=true]{background:var(--accent);color:var(--on)}
+.count{margin-inline-start:6px;padding:0 7px;border-radius:99px;background:var(--soft);color:var(--accent);font-size:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.hint{color:var(--muted);font-size:14px}.center{text-align:center}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 18px;font-weight:600}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on)}
+.btn:disabled{opacity:.55}.btn.small{padding:5px 12px;font-size:14px;border-radius:9px}.btn.danger{color:var(--bad)}
+.icon{border:1px solid var(--line);background:var(--surface);border-radius:999px;min-width:38px;height:38px;flex:none}
+textarea,.field{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--paper);font-size:18px;resize:none}
+textarea:focus,.field:focus{border-color:var(--accent);outline:0}
+.pair{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.big{font-size:30px;font-weight:700;line-height:1.3;word-break:break-word}
+.big.en,.en{font-family:var(--serif)}
+.def{margin-top:10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--paper);border-radius:8px;font:italic 15px var(--serif);direction:ltr;text-align:left}
+.grp{margin-bottom:10px}.pos{display:block;font-size:12px;color:var(--muted);font-style:italic;margin-bottom:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1.5px solid var(--line);background:var(--paper);border-radius:99px;padding:4px 14px;font-size:17px}
+.chip.on{border-color:var(--accent);background:var(--soft);color:var(--accent);font-weight:600}
+.ok{color:var(--good);font-weight:600}
+.meta{display:flex;justify-content:space-between;color:var(--muted);font-size:14px;margin-bottom:8px}
+.bar{height:6px;background:var(--soft);border-radius:99px;overflow:hidden;margin-bottom:16px}.bar i{display:block;height:100%;background:var(--accent);transition:width .25s}
+.q-label{text-align:center;color:var(--muted);margin:0;font-size:15px}
+.q-word{text-align:center;font-size:36px;font-weight:700;line-height:1.25;margin:8px 0 18px;word-break:break-word}
+.q-word.en{font-family:var(--serif)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:480px){.opts{grid-template-columns:1fr}}
+.opt{border:1.5px solid var(--line);background:var(--surface);border-radius:12px;padding:14px 12px;font-size:19px;font-weight:500}
+.opt.right{border-color:var(--good);background:var(--goods)}.opt.wrong{border-color:var(--bad);background:var(--bads)}
+.type-in{text-align:center;font-size:22px}.type-in.right{border-color:var(--good);background:var(--goods)}.type-in.wrong{border-color:var(--bad);background:var(--bads)}
+.letters{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:16px 0}
+.letters button{width:44px;height:44px;border:2px solid var(--accent);background:var(--surface);border-radius:8px;font-size:21px;font-weight:700;text-transform:uppercase}.letters button:disabled{opacity:.3;border-color:var(--line)}
+.built{min-height:42px;text-align:center;font-size:26px;font-weight:700;letter-spacing:2px;border-bottom:2px dashed var(--accent);margin-bottom:12px;direction:ltr}
+.reveal{text-align:center;font-size:26px;font-weight:600;padding:12px;border:1px dashed var(--line);border-radius:12px;margin-bottom:14px}
+.fb{text-align:center;margin-top:14px;font-weight:600}.fb.good{color:var(--good)}.fb.bad{color:var(--bad)}
+.recap{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;color:var(--muted);margin-top:8px}.recap b{color:var(--ink)}
+.score{font-size:54px;font-weight:700;text-align:center}
+.words{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.word{border:1px solid var(--line);border-inline-start:4px solid var(--accent);border-radius:10px;padding:8px 12px;background:var(--surface);display:flex;justify-content:space-between;gap:8px}
+.word .a{color:var(--muted)}.word small{display:block;color:var(--muted);font-size:12px}
+.tools{display:flex;gap:6px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><h1>Tarjuman<small>Translate · Save · Practice</small></h1><button class="round" id="themeBtn" aria-label="Toggle dark mode">◐</button></header>
+  <nav role="tablist">
+    <button role="tab" data-tab="translate" aria-selected="true">Translate</button>
+    <button role="tab" data-tab="quiz" aria-selected="false">Quiz</button>
+    <button role="tab" data-tab="bank" aria-selected="false">Bank<span class="count" id="count">0</span></button>
+  </nav>
+  <main>
+    <section id="v-translate">
+      <div class="card">
+        <textarea id="src" rows="3" dir="auto" placeholder="Type a word or sentence in English or Arabic…" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
+        <div class="row"><button class="btn primary" id="goBtn">Translate</button><button class="btn" id="clrBtn">Clear</button><span class="hint">Language is detected automatically</span></div>
+      </div>
+      <div id="result"></div>
+    </section>
+    <section id="v-quiz" hidden><div id="quizBox"></div></section>
+    <section id="v-bank" hidden>
+      <div class="row" style="justify-content:space-between;margin:0 0 10px">
+        <h3 style="margin:0">Word bank</h3>
+        <div class="tools"><button class="btn small" id="expBtn">Export</button><button class="btn small" id="impBtn">Import</button><input type="file" id="impFile" accept=".json" hidden><button class="btn small danger" id="wipeBtn">Delete all</button></div>
+      </div>
+      <input class="field" id="search" placeholder="🔍 Search English or Arabic…" autocomplete="off" style="margin-bottom:10px">
+      <div id="bankList"></div>
+    </section>
+  </main>
+</div>
+<script>
+(()=>{"use strict";
+const $=id=>document.getElementById(id);
+const h=(t,a,...k)=>{const e=document.createElement(t);for(const x in a||{}){const v=a[x];if(x==="class")e.className=v;else if(x.startsWith("on"))e.addEventListener(x.slice(2),v);else if(v!=null&&v!==false)e.setAttribute(x,v===true?"":v)}for(const c of k.flat())if(c!=null&&c!==false)e.append(c.nodeType?c:document.createTextNode(c));return e};
+const AR=/[\u0600-\u06FF]/,LAT=/[A-Za-z]/;
+const nEn=s=>String(s).trim().toLowerCase().replace(/[^a-z0-9' ]+/g,"").replace(/\s+/g," ");
+const nAr=s=>String(s).trim().replace(/[\u064B-\u065F\u0640]/g,"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/\s+/g," ");
+const pick=a=>a[Math.random()*a.length|0];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const uniq=a=>[...new Set(a)];
+const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+
+/* ---------- data ---------- */
+let words=lsGet("tarjuman:words:v4",[]);
+words.forEach(w=>{w.s=w.s||0;w.def=w.def||""});
+const save=()=>{lsSet("tarjuman:words:v4",words);$("count").textContent=words.length};
+
+/* ---------- speech ---------- */
+const canSpeak="speechSynthesis" in window&&typeof SpeechSynthesisUtterance!=="undefined";
+let voice=null;
+const pv=()=>{if(!canSpeak)return;const v=speechSynthesis.getVoices();voice=v.find(x=>/^en[-_]US/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null};
+if(canSpeak){pv();if(speechSynthesis.addEventListener)speechSynthesis.addEventListener("voiceschanged",pv)}
+const speak=(t,slow)=>{if(!canSpeak||!t)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-US";if(voice)u.voice=voice;u.rate=slow?.55:.9;speechSynthesis.speak(u)};
+const spk=(t,slow)=>canSpeak?h("button",{class:"icon",type:"button","aria-label":slow?"Listen slowly":"Listen",onclick:()=>speak(t,slow)},slow?"🐢":"🔊"):null;
+
+/* ---------- translation engine (free, works in iPhone browsers) ----------
+   Google (with dictionary meanings) -> MyMemory -> Lingva, with retry, validation and cache */
+const TC=lsGet("tarjuman:tc:v2",{});
+const getJ=(url,ms=6500)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);return fetch(url,{signal:c.signal}).then(r=>{if(!r.ok)throw 0;return r.json()}).finally(()=>clearTimeout(t))};
+const okT=(t,src,to)=>!!t&&t.trim().toLowerCase()!==src.trim().toLowerCase()&&(to==="ar"?AR.test(t):LAT.test(t));
+async function translate(src){
+  const from=AR.test(src)?"ar":"en",to=from==="ar"?"en":"ar",key=from+"|"+src.toLowerCase();
+  if(TC[key])return JSON.parse(JSON.stringify(TC[key]));
+  const q=encodeURIComponent(src);let r=null;
+  for(let i=0;i<2&&!r;i++){
+    try{
+      const d=await getJ(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=${from}&tl=${to}&dt=t&dt=bd&dt=md&q=${q}`);
+      const t=(d[0]||[]).map(x=>x[0]).join("").trim();
+      if(okT(t,src,to)){
+        const groups=(d[1]||[]).map(g=>({pos:g[0],terms:uniq((g[1]||[]).filter(x=>okT(x,src,to))).slice(0,6)})).filter(g=>g.terms.length);
+        const dd=((d[12]||[])[0]||[])[1];
+        r={from,to,src,main:t,groups,def:from==="en"&&dd&&dd[0]?dd[0][0]||"":""};
+      }
+    }catch(e){}
+    if(!r&&!i)await new Promise(f=>setTimeout(f,400));
+  }
+  if(!r)try{
+    const d=await getJ(`https://api.mymemory.translated.net/get?q=${q}&langpair=${from}|${to}`);
+    const t=d.responseData&&d.responseData.translatedText;
+    if(okT(t,src,to)&&!/MYMEMORY WARNING|INVALID|QUERY LENGTH/i.test(t)){
+      const alt=uniq((d.matches||[]).map(m=>m.translation).filter(x=>okT(x,src,to)&&x!==t)).slice(0,5);
+      r={from,to,src,main:t,groups:alt.length?[{pos:"alternatives",terms:alt}]:[],def:""};
+    }
+  }catch(e){}
+  if(!r)try{
+    const d=await getJ(`https://lingva.ml/api/v1/${from}/${to}/${q}`);
+    if(okT(d.translation,src,to))r={from,to,src,main:d.translation,groups:[],def:""};
+  }catch(e){}
+  if(!r)return null;
+  if(!r.groups.some(g=>g.terms.includes(r.main)))r.groups.unshift({pos:"best match",terms:[r.main]});
+  const ks=Object.keys(TC);if(ks.length>500)ks.slice(0,120).forEach(k=>delete TC[k]);
+  TC[key]=r;lsSet("tarjuman:tc:v2",TC);
+  return JSON.parse(JSON.stringify(r));
+}
+
+/* ---------- translate view ---------- */
+let cur=null;
+const enOf=r=>r.from==="en"?r.src:r.main;
+const arOf=r=>r.from==="ar"?r.src:r.main;
+function renderResult(msg){
+  const box=$("result");
+  if(msg){box.replaceChildren(h("div",{class:"card hint center"},msg));return}
+  if(!cur){box.replaceChildren();return}
+  const r=cur,side=(label,text,l)=>h("div",{class:"card"},h("div",{class:"pair"},h("div",{style:"flex:1;min-width:0"},h("h3",null,label),h("div",{class:"big "+l,dir:l==="ar"?"rtl":"ltr"},text)),l==="en"?h("div",{class:"tools"},spk(text),text.length<40?spk(text,true):null):null));
+  const out=[side(r.from==="en"?"English":"Arabic",r.src,r.from),side(r.to==="en"?"English":"Arabic",r.main,r.to)];
+  if(r.def)out.push(h("div",{class:"def"},r.def));
+  const multi=r.groups.reduce((n,g)=>n+g.terms.length,0)>1;
+  if(multi)out.push(h("div",{class:"card"},h("h3",null,"Other meanings — tap to choose"),r.groups.map(g=>h("div",{class:"grp"},h("span",{class:"pos"},g.pos),h("div",{class:"chips"},g.terms.map(t=>h("button",{class:"chip"+(t===r.main?" on":""),type:"button",dir:r.to==="ar"?"rtl":"ltr",onclick:()=>{r.main=t;renderResult()}},t)))))));
+  const inBank=words.some(w=>nEn(w.en)===nEn(enOf(r)));
+  out.push(r.saved?h("div",{class:"card ok"},"✓ Saved to your bank"):inBank?h("div",{class:"card ok"},"✓ Already in your bank"):
+    h("div",{class:"card"},h("h3",null,"Save to your word bank?"),r.dismissed?h("button",{class:"btn small",onclick:()=>{r.dismissed=false;renderResult()}},"Save anyway"):
+      h("div",{class:"row",style:"margin:0"},h("button",{class:"btn primary",onclick:saveCur},"Yes, save"),h("button",{class:"btn",onclick:()=>{r.dismissed=true;renderResult()}},"No thanks"))));
+  box.replaceChildren(...out);
+}
+function saveCur(){
+  const r=cur;if(!r||r.saved)return;
+  const alts=uniq(r.groups.flatMap(g=>g.terms)).filter(t=>t!==r.main).slice(0,5);
+  words.push({en:enOf(r),ar:arOf(r),def:r.def||"",alts,altLang:r.to,s:0});
+  save();r.saved=true;renderResult();
+}
+async function go(){
+  const v=$("src").value.trim();if(!v)return;
+  if(navigator.onLine===false){renderResult("You're offline. Translation needs an internet connection.");return}
+  $("goBtn").disabled=true;$("goBtn").textContent="Translating…";
+  cur=await translate(v.slice(0,450));
+  $("goBtn").disabled=false;$("goBtn").textContent="Translate";
+  cur?renderResult():renderResult("Couldn't translate that. Check your connection and try again.");
+}
+$("goBtn").onclick=go;
+$("clrBtn").onclick=()=>{$("src").value="";cur=null;renderResult();$("src").focus()};
+$("src").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();go()}});
+
+/* ---------- bank ---------- */
+function renderBank(){
+  const q=$("search").value.trim().toLowerCase(),list=$("bankList");
+  if(!words.length){list.replaceChildren(h("div",{class:"card hint center"},"Your bank is empty. Translate a word and save it."));return}
+  const f=words.filter(w=>w.en.toLowerCase().includes(q)||w.ar.includes(q)).sort((a,b)=>a.en.localeCompare(b.en));
+  if(!f.length){list.replaceChildren(h("div",{class:"card hint center"},"No matches."));return}
+  list.replaceChildren(h("div",{class:"words"},f.map(w=>h("div",{class:"word"},
+    h("div",{style:"min-width:0;flex:1"},h("div",{class:"en",style:"font-weight:700;font-size:18px"},w.en),h("div",{class:"a",dir:"rtl",style:"text-align:left"},w.ar),
+      w.alts&&w.alts.length?h("small",{dir:w.altLang==="ar"?"rtl":"ltr",style:"text-align:left"},w.alts.join(" · ")):null,
+      w.def?h("small",{style:"font-style:italic"},w.def):null,h("small",null,"Score "+(w.s||0))),
+    h("div",{class:"tools",style:"flex-direction:column"},spk(w.en),h("button",{class:"icon",style:"color:var(--bad)",type:"button","aria-label":"Delete",onclick:()=>{if(confirm("Delete this word?")){words=words.filter(x=>x!==w);save();renderBank()}}},"✕"))))));
+}
+$("search").oninput=renderBank;
+$("wipeBtn").onclick=()=>{if(confirm("Delete all words?")){words=[];save();renderBank()}};
+$("expBtn").onclick=()=>{const a=h("a",{href:URL.createObjectURL(new Blob([JSON.stringify({words},null,2)],{type:"application/json"})),download:"tarjuman_words.json"});document.body.append(a);a.click();a.remove()};
+$("impBtn").onclick=()=>$("impFile").click();
+$("impFile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.words))throw 0;const m=new Map(words.map(w=>[nEn(w.en),w]));d.words.forEach(w=>{if(w.en&&w.ar)m.set(nEn(w.en),{s:0,def:"",...w})});words=[...m.values()];save();renderBank();alert("Import complete.")}catch(x){alert("Invalid file.")}};
+
+/* ---------- quiz: random question types, weak words come up more often ---------- */
+let quiz=null,lastType="";
+const ansAr=w=>[w.ar,...(w.altLang==="ar"?w.alts||[]:[])];
+const ansEn=w=>[w.en,...(w.altLang==="en"?w.alts||[]:[])];
+const others=(w,key,n)=>shuf(uniq(words.filter(o=>o!==w).map(o=>o[key]).filter(x=>x&&x!==w[key]))).slice(0,n);
+function buildQ(w){
+  const many=words.length>=4,single=/^[A-Za-z']{3,}$/.test(w.en);
+  let T=["type_en","type_ar","flip"];
+  if(single)T.push("scramble");
+  if(canSpeak)T.push("hear_type");
+  if(many){T.push("mc_ar","mc_en","tf");if(canSpeak)T.push("listen");if(w.def&&words.filter(o=>o.def).length>=4)T.push("def")}
+  const f=T.filter(t=>t!==lastType),type=pick(f.length?f:T);lastType=type;
+  const q={w,type};
+  const ch=(label,text,dir,correct,options,cls)=>Object.assign(q,{kind:"choice",label,text,dir,cls,correct,options:shuf(options),od:dir==="rtl"?"ltr":"rtl"});
+  switch(type){
+    case"mc_ar":ch("What does this mean in Arabic?",w.en,"ltr",w.ar,[w.ar,...others(w,"ar",3)],"en");q.od="rtl";break;
+    case"mc_en":ch("Which English word means this?",w.ar,"rtl",w.en,[w.en,...others(w,"en",3)],"");q.od="ltr";break;
+    case"listen":ch("Listen — what does it mean in Arabic?","","ltr",w.ar,[w.ar,...others(w,"ar",3)],"");q.od="rtl";q.listen=true;break;
+    case"def":ch("Which word matches this definition?",w.def,"ltr",w.en,[w.en,...others(w,"en",3)],"en");q.od="ltr";q.small=true;break;
+    case"tf":{const o=others(w,"ar",1)[0],t=!o||Math.random()<.5;ch("Is this meaning correct?",w.en,"ltr",t?"True":"False",["True","False"],"en");q.sub="= "+(t?w.ar:o);q.od="ltr";q.keep=true;break}
+    case"type_en":Object.assign(q,{kind:"text",label:"Type the English word",text:w.ar,dir:"rtl",cls:"",answers:ansEn(w),norm:nEn,inDir:"ltr"});break;
+    case"type_ar":Object.assign(q,{kind:"text",label:"Type the Arabic meaning",text:w.en,dir:"ltr",cls:"en",answers:ansAr(w),norm:nAr,inDir:"rtl"});break;
+    case"hear_type":Object.assign(q,{kind:"text",label:"Listen and type what you hear",text:"",dir:"ltr",cls:"",answers:ansEn(w),norm:nEn,inDir:"ltr",listen:true});break;
+    case"scramble":{let s=shuf(w.en.toUpperCase().split(""));for(let i=0;i<5&&s.join("")===w.en.toUpperCase();i++)s=shuf(s);Object.assign(q,{kind:"scramble",label:"Unscramble the letters",text:w.ar,dir:"rtl",cls:"",letters:s});break}
+    default:Object.assign(q,{kind:"flip",label:"What does this mean in Arabic?",text:w.en,dir:"ltr",cls:"en"});
+  }
+  return q;
+}
+function sample(n){const pool=words.slice(),out=[];while(out.length<n&&pool.length){const ws=pool.map(w=>1/(1+(w.s||0)));let r=Math.random()*ws.reduce((a,b)=>a+b,0),i=0;for(;i<pool.length-1&&(r-=ws[i])>0;i++);out.push(pool.splice(i,1)[0])}return out}
+function startRound(){
+  if(!words.length){quiz=null;return renderQuiz()}
+  const list=sample(10);while(list.length<5)list.push(pick(words));
+  lastType="";quiz={qs:list.map(buildQ),i:0,score:0,missed:[],done:false,ok:false,picked:null,typed:"",built:"",flipped:false};
+  renderQuiz();
+}
+function finish(ok,picked){
+  if(!quiz||quiz.done)return;quiz.done=true;quiz.ok=ok;quiz.picked=picked==null?null:picked;
+  const w=quiz.qs[quiz.i].w;w.s=ok?(w.s||0)+1:Math.max(0,(w.s||0)-2);save();
+  ok?quiz.score++:quiz.missed.push(w);renderQuiz();
+}
+function renderQuiz(){
+  const box=$("quizBox");
+  if(!words.length){box.replaceChildren(h("div",{class:"card center"},h("b",null,"Your word bank is empty"),h("p",{class:"hint"},"Translate something and save it to start practicing.")));return}
+  if(!quiz)return startRound();
+  if(quiz.i>=quiz.qs.length){
+    box.replaceChildren(h("div",{class:"card"},h("h3",{class:"center"},"Round complete"),h("div",{class:"score"},quiz.score+" / "+quiz.qs.length),
+      h("p",{class:"hint center"},quiz.score===quiz.qs.length?"Perfect! You knew every word.":"Review the words you missed, then try another round."),
+      quiz.missed.length?h("div",{class:"words"},quiz.missed.map(w=>h("div",{class:"word"},h("div",{class:"en",style:"font-weight:700"},w.en),h("div",{class:"a",dir:"rtl"},w.ar)))):null,
+      h("div",{class:"row",style:"justify-content:center"},h("button",{class:"btn primary",onclick:startRound},"New round"))));return}
+  const q=quiz.qs[quiz.i],w=q.w;
+  const card=h("div",{class:"card"},h("div",{class:"meta"},h("span",null,`Question ${quiz.i+1} of ${quiz.qs.length}`),h("span",null,"Correct: "+quiz.score)),
+    h("div",{class:"bar"},h("i",{style:`width:${quiz.i/quiz.qs.length*100}%`})),h("p",{class:"q-label"},q.label));
+  if(q.listen)card.append(h("div",{class:"row",style:"justify-content:center"},spk(w.en),spk(w.en,true)));
+  else card.append(h("div",{class:"q-word "+(q.cls||""),dir:q.dir,style:q.small?"font-size:20px;font-style:italic;text-align:left":""},q.text));
+  if(q.sub)card.append(h("div",{class:"q-word",dir:"rtl",style:"font-size:26px;margin-top:-8px"},q.sub));
+  if(q.kind==="choice")card.append(h("div",{class:"opts",style:q.listen?"margin-top:16px":""},q.options.map(o=>{
+    const b=h("button",{class:"opt",type:"button",dir:q.od,disabled:quiz.done,onclick:()=>finish(o===q.correct,o)},o);
+    if(quiz.done){if(o===q.correct)b.classList.add("right");else if(o===quiz.picked)b.classList.add("wrong")}return b})));
+  if(q.kind==="text"){
+    const inp=h("input",{class:"field type-in"+(quiz.done?(quiz.ok?" right":" wrong"):""),dir:q.inDir,autocomplete:"off",autocapitalize:"off",autocorrect:"off",spellcheck:"false",placeholder:"Type here…",disabled:quiz.done,value:quiz.typed});
+    const sub=()=>{if(quiz.done||!inp.value.trim())return;quiz.typed=inp.value;finish(q.answers.some(a=>q.norm(a)===q.norm(inp.value)),inp.value)};
+    inp.addEventListener("keydown",e=>{if(e.key==="Enter")sub()});card.append(h("div",{style:q.listen?"margin-top:16px":""},inp));
+    if(!quiz.done)card.append(h("div",{class:"row",style:"justify-content:center"},h("button",{class:"btn primary",onclick:sub},"Check")));
+  }
+  if(q.kind==="scramble"){
+    const built=h("div",{class:"built"},quiz.built||" "),box2=h("div",{class:"letters",dir:"ltr"});
+    q.letters.forEach(ch=>{const b=h("button",{type:"button",disabled:quiz.done},ch);b.onclick=()=>{if(quiz.done)return;quiz.built+=ch;b.disabled=true;built.textContent=quiz.built;if(quiz.built.length===q.letters.length)finish(nEn(quiz.built)===nEn(w.en),quiz.built)};box2.append(b)});
+    card.append(built,box2);
+    if(!quiz.done)card.append(h("div",{class:"center"},h("button",{class:"btn small",onclick:()=>{quiz.built="";built.textContent=" ";[...box2.children].forEach(b=>b.disabled=false)}},"Reset")));
+  }
+  if(q.kind==="flip"){
+    card.append(h("div",{class:"row",style:"justify-content:center;margin:0 0 12px"},spk(w.en)),h("div",{class:"reveal",dir:"rtl"},quiz.flipped?w.ar:h("span",{class:"hint",style:"font-size:15px;font-weight:400"},"Think of the meaning, then tap Show")));
+    if(!quiz.flipped)card.append(h("div",{class:"center"},h("button",{class:"btn primary",onclick:()=>{quiz.flipped=true;renderQuiz()}},"Show meaning")));
+    else if(!quiz.done)card.append(h("div",{class:"row",style:"justify-content:center"},h("button",{class:"btn",onclick:()=>finish(true)},"I knew it"),h("button",{class:"btn",onclick:()=>finish(false)},"Didn't know")));
+  }
+  if(quiz.done){
+    const ans=q.correct||(q.answers&&q.answers[0])||w.ar;
+    card.append(h("div",{class:"fb "+(quiz.ok?"good":"bad")},quiz.ok?"Correct! 👏":"Not quite. Answer: "+(q.type==="tf"?w.en+" = "+w.ar:ans)),
+      h("div",{class:"recap"},h("b",{class:"en"},w.en),"=",h("span",{dir:"rtl"},w.ar),spk(w.en)),
+      h("div",{class:"row",style:"justify-content:center"},h("button",{class:"btn primary",onclick:()=>{quiz.i++;Object.assign(quiz,{done:false,ok:false,picked:null,typed:"",built:"",flipped:false});renderQuiz();scrollTo(0,0)}},quiz.i+1>=quiz.qs.length?"See results":"Next")));
+  }
+  box.replaceChildren(card);
+  if(!quiz.done){
+    if(q.listen&&!q.spoken){q.spoken=true;speak(w.en)}
+    if(q.kind==="text"){const el=box.querySelector(".type-in");if(el&&!q.listen)el.focus()}
+  }
+}
+
+/* ---------- tabs & theme ---------- */
+function tab(n){
+  document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===n));
+  ["translate","quiz","bank"].forEach(x=>$("v-"+x).hidden=x!==n);
+  if(n==="quiz")startRound();if(n==="bank")renderBank();scrollTo(0,0);
+}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+const root=document.documentElement,tp=lsGet("tarjuman:theme",null);if(tp)root.dataset.theme=tp;
+$("themeBtn").onclick=()=>{const dark=root.dataset.theme?root.dataset.theme==="dark":matchMedia("(prefers-color-scheme: dark)").matches;root.dataset.theme=dark?"light":"dark";lsSet("tarjuman:theme",root.dataset.theme)};
+save();
+if("serviceWorker" in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(()=>{});
+})();
+</script>
+</body>
+</html>
